@@ -1,0 +1,2265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEDNEXUS 360° — SMCH IDA | Hospital Pharmaceutical & Corporate Relationship Management System</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            nexus: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#0f172a',
+              950: '#090f1d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .sidebar-item-active { background: rgba(20, 184, 166, 0.16); color: #5eead4; border-left: 3px solid #14b8a6; }
+    .sidebar-item { border-left: 3px solid transparent; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
+  <div class="flex min-h-screen w-full">
+    <!-- Mobile Backdrop -->
+    <div id="mobileBackdrop" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-sm lg:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="no-print fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col bg-slate-900 text-slate-200 transition-transform duration-200 ease-in-out lg:static lg:translate-x-0 lg:shrink-0">
+      <!-- Brand -->
+      <div class="flex h-16 items-center justify-between border-b border-slate-800 px-4">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-teal-700 text-white shadow-md">
+            <i data-lucide="activity" class="h-5 w-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="truncate text-sm font-extrabold tracking-wide text-white">MEDNEXUS <span class="text-teal-400">360°</span></div>
+            <div class="truncate text-[10px] font-medium uppercase tracking-wider text-slate-400">SMCH IDA Ecosystem</div>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden" aria-label="Close navigation">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <nav id="navLinks" class="custom-scroll flex-1 overflow-y-auto py-3 space-y-0.5 px-2"></nav>
+
+      <!-- Mobile Committee Session Switcher -->
+      <div class="border-t border-slate-800 px-3 pt-3 md:hidden">
+        <label for="mobileSessionSelect" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Committee Session</label>
+        <select id="mobileSessionSelect" class="w-full rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-2 text-xs font-semibold text-white focus:outline-none">
+          <option value="2026-2027">2026–2027 (Active)</option>
+          <option value="2025-2026">2025–2026 (Archived)</option>
+        </select>
+      </div>
+
+      <!-- Institutional Continuity Pill -->
+      <div class="border-t border-slate-800 p-3">
+        <div class="rounded-lg bg-slate-800/80 p-2.5 text-[11px] leading-relaxed text-slate-300">
+          <div class="flex items-center gap-1.5 font-semibold text-teal-400 mb-0.5">
+            <i data-lucide="shield-check" class="h-3.5 w-3.5"></i>
+            Institutional Asset
+          </div>
+          <div class="text-slate-400">SMCH IDA • Multi-Hospital Ready Architecture</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="flex min-w-0 flex-1 flex-col">
+      <!-- Top Bar -->
+      <header class="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 backdrop-blur sm:px-5">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="openSidebarBtn" class="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Open navigation">
+            <i data-lucide="menu" class="h-5 w-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 id="pageTitle" class="truncate text-base font-bold text-slate-900 sm:text-lg">Dashboard</h1>
+            <p class="hidden truncate text-[11px] font-medium text-slate-500 sm:block">Southern Medical College &amp; Hospital • Intern Doctors' Association</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Session Switcher -->
+          <div class="hidden md:flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5">
+            <i data-lucide="calendar-range" class="h-3.5 w-3.5 text-teal-600"></i>
+            <label for="sessionSelect" class="sr-only">Committee Session</label>
+            <select id="sessionSelect" class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer">
+              <option value="2026-2027">2026–2027 (Active)</option>
+              <option value="2025-2026">2025–2026 (Archived)</option>
+            </select>
+          </div>
+
+          <!-- Active Role Switcher (RBAC Simulator) -->
+          <div class="flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50/70 px-2 py-1.5">
+            <i data-lucide="user-cog" class="h-3.5 w-3.5 text-teal-700 shrink-0"></i>
+            <label for="roleSelect" class="sr-only">Active Role</label>
+            <select id="roleSelect" class="bg-transparent text-xs font-semibold text-teal-900 focus:outline-none cursor-pointer max-w-[130px] sm:max-w-none">
+              <option value="Super Admin">Super Admin</option>
+              <option value="President">President</option>
+              <option value="General Secretary">General Secretary</option>
+              <option value="Fund In-charge">Fund In-charge</option>
+              <option value="Treasurer">Treasurer</option>
+              <option value="Inventory Manager">Inventory Manager</option>
+              <option value="Additional Admin">Additional Admin</option>
+            </select>
+          </div>
+        </div>
+      </header>
+
+      <!-- Archived Session Banner -->
+      <div id="archivedBanner" class="hidden border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs font-medium text-amber-900 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="archive" class="h-4 w-4 text-amber-600 shrink-0"></i>
+          <span>Viewing archived session <strong>2025–2026</strong> (Read-Only Continuity Mode). Previous committee records cannot be overwritten.</span>
+        </div>
+        <button id="returnActiveSessionBtn" class="rounded bg-amber-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-700 shrink-0">Return to 2026–2027</button>
+      </div>
+
+      <!-- Main Content -->
+      <main id="mainContent" class="flex-1 p-3 sm:p-5 lg:p-6 max-w-[1440px] w-full mx-auto"></main>
+
+      <!-- Required Center-Aligned Credit Section -->
+      <footer class="mt-8 border-t border-slate-200 bg-white py-8 px-4">
+        <div class="mx-auto max-w-xl text-center">
+          <div class="text-lg font-extrabold tracking-wide text-slate-900">MEDNEXUS 360°</div>
+          <div class="mt-1 text-xs font-bold tracking-[0.2em] text-teal-700">SMCH IDA</div>
+          <div class="mt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">DEVELOPED UNDER THE INITIATIVE OF</div>
+          <div class="mt-1 text-sm font-bold uppercase tracking-wider text-slate-800">INTERN DOCTORS' ASSOCIATION</div>
+          <div class="mt-1 text-xs font-semibold text-teal-700">2026–2027</div>
+          <div class="mt-1 text-sm font-semibold text-slate-700">Dr. Omar – Dr. Tareq Panel</div>
+          <div class="mt-0.5 text-xs font-medium text-slate-500">Southern Medical College &amp; Hospital</div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modal Root -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-3 backdrop-blur-sm">
+    <div id="modalCard" class="custom-scroll max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-2xl border border-slate-200 fade-in">
+      <div class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-5 py-3.5">
+        <h3 id="modalTitle" class="text-base font-bold text-slate-900">Modal</h3>
+        <button id="modalCloseBtn" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close modal">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="p-5"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm"></div>
+
+  <script>
+    // =========================================================================
+    // MEDNEXUS 360° — In-Memory State (Grounded in SMCH IDA Blueprint Examples)
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard', module: 'Dashboard' },
+      { id: 'companies', label: 'Pharma Companies', icon: 'building-2', module: 'Companies' },
+      { id: 'medicines', label: 'Medicine & Brands', icon: 'pill', module: 'Medicines' },
+      { id: 'allocations', label: 'Brand Allocations', icon: 'git-branch', module: 'Allocations' },
+      { id: 'agreements', label: 'Agreements & Approvals', icon: 'file-signature', module: 'Agreements' },
+      { id: 'communications', label: 'Communications', icon: 'message-square-text', module: 'Communications' },
+      { id: 'finance', label: 'Finance & Sponsorship', icon: 'wallet', module: 'Finance' },
+      { id: 'inventory', label: 'Inventory & Stock', icon: 'boxes', module: 'Inventory' },
+      { id: 'rbac', label: 'Roles, RBAC & Audit', icon: 'shield-alert', module: 'RBAC' },
+    ];
+
+    const APPROVAL_STAGES = [
+      { key: 'President', label: 'President', step: 'First Approval' },
+      { key: 'General Secretary', label: 'General Secretary', step: 'Second Approval' },
+      { key: 'Fund In-charge', label: 'Fund In-charge', step: 'Third Approval' },
+      { key: 'Treasurer', label: 'Treasurer', step: 'Fourth Approval' },
+    ];
+
+    const SUPPORT_ACTIVITY_TYPES = [
+      'Scientific Seminar',
+      'CME Programme',
+      'Conference Sponsorship',
+      'Workshop',
+      'Educational Support',
+      'Medical Equipment',
+      'IDA Programme Sponsorship',
+      'Financial Support',
+      'Corporate Assistance',
+    ];
+
+    const UNIT_CONVERSIONS = {
+      Tablet: { base: 'Piece', factors: { Piece: 1, Strip: 10, Box: 100 }, note: '1 Box = 10 Strips × 10 Pieces = 100 Pieces' },
+      Injection: { base: 'Vial', factors: { Vial: 1, Ampoule: 1, Box: 10 }, note: '1 Box = 10 Vials/Ampoules' },
+      Syrup: { base: 'Bottle', factors: { Bottle: 1, Box: 12 }, note: '1 Box = 12 Bottles' },
+      'IV Fluid': { base: 'Bag', factors: { Bottle: 1, Bag: 1, Box: 20 }, note: '1 Box = 20 Bags/Bottles' },
+    };
+
+    const DEPARTMENTS = [
+      { id: 'dep-surg', name: 'Surgery', wards: ['Surgery Male Ward', 'Surgery Female Ward', 'Post-Op Unit'] },
+      { id: 'dep-med', name: 'Medicine', wards: ['Medicine Unit 1', 'Medicine Unit 2', 'CCU'] },
+      { id: 'dep-paed', name: 'Paediatrics', wards: ['Paediatrics General Ward', 'NICU', 'PICU'] },
+      { id: 'dep-gynae', name: 'Gynaecology & Obstetrics', wards: ['Obs Ward', 'Labour Room', 'Gynae Unit'] },
+      { id: 'dep-ortho', name: 'Orthopaedics', wards: ['Ortho Trauma Ward', 'Ortho Unit 2'] },
+    ];
+
+    const initialState = () => ({
+      activeTab: 'dashboard',
+      activeSession: '2026-2027',
+      activeRole: 'Super Admin',
+      hospital: 'Southern Medical College & Hospital (SMCH)',
+      filters: {
+        medSearch: '',
+        medCompany: 'ALL',
+        allocDept: 'ALL',
+        agStatus: 'ALL',
+        commCompany: 'ALL',
+      },
+      selectedCompanyId: 'comp-square',
+      companies: [
+        {
+          id: 'comp-square',
+          name: 'Square Pharmaceuticals PLC',
+          shortName: 'Square',
+          firstContact: '2026-07-04',
+          status: 'Active',
+          about: 'Leading pharmaceutical partner supporting Surgery & Medicine antibiotic allocations and CME events.',
+          reps: [
+            { name: 'Md. Rakibul Hasan', designation: 'Senior Medical Promotion Officer', phone: '+880 1711-000101', email: 'rakibul.demo@square.example' },
+            { name: 'Farhana Yasmin', designation: 'Regional Key Account Manager', phone: '+880 1711-000102', email: 'farhana.demo@square.example' },
+          ],
+          companyCommitments: ['৳50,000 Annual IDA Scientific Support', 'Surgical CME refreshment & banner'],
+          idaCommitments: ['Quarterly allocation review meeting', 'Priority shelf display compliance'],
+        },
+        {
+          id: 'comp-radiant',
+          name: 'Radiant Pharmaceuticals Ltd.',
+          shortName: 'Radiant',
+          firstContact: '2026-07-12',
+          status: 'Active',
+          about: 'Strategic partner for Surgery (2gm) and Paediatrics Ceftriaxone allocations and clinical workshops.',
+          reps: [
+            { name: 'Tariqul Islam', designation: 'Area Manager (Chattogram)', phone: '+880 1811-000201', email: 'tariqul.demo@radiant.example' },
+          ],
+          companyCommitments: ['৳40,000 Workshop Sponsorship', '100 sample starter vials for emergency evaluation'],
+          idaCommitments: ['Post-workshop attendance report sharing'],
+        },
+        {
+          id: 'comp-healthcare',
+          name: 'Healthcare Pharmaceuticals Ltd.',
+          shortName: 'Healthcare',
+          firstContact: '2026-07-18',
+          status: 'Active',
+          about: 'Partner supplying Risef brand for Medicine department allocations and academic seminar assistance.',
+          reps: [
+            { name: 'Nusrat Jahan', designation: 'Hospital Relationship Executive', phone: '+880 1911-000301', email: 'nusrat.demo@healthcare.example' },
+          ],
+          companyCommitments: ['৳30,000 Educational Support Grant'],
+          idaCommitments: ['Co-host Internal Medicine Case Seminar'],
+        },
+      ],
+      medicines: [
+        { id: 'med-1', generic: 'Ceftriaxone', brand: 'Ceftron', companyId: 'comp-square', companyName: 'Square', strength: '1 gm', dosageForm: 'Injection', route: 'IV/IM', packaging: 'Vial', unit: 'Piece/Box' },
+        { id: 'med-2', generic: 'Ceftriaxone', brand: 'Ceftron', companyId: 'comp-square', companyName: 'Square', strength: '2 gm', dosageForm: 'Injection', route: 'IV', packaging: 'Vial', unit: 'Piece/Box' },
+        { id: 'med-3', generic: 'Ceftriaxone', brand: 'Rofecin', companyId: 'comp-radiant', companyName: 'Radiant', strength: '1 gm', dosageForm: 'Injection', route: 'IV/IM', packaging: 'Vial', unit: 'Piece/Box' },
+        { id: 'med-4', generic: 'Ceftriaxone', brand: 'Rofecin', companyId: 'comp-radiant', companyName: 'Radiant', strength: '2 gm', dosageForm: 'Injection', route: 'IV', packaging: 'Vial', unit: 'Piece/Box' },
+        { id: 'med-5', generic: 'Ceftriaxone', brand: 'Risef', companyId: 'comp-healthcare', companyName: 'Healthcare', strength: '1 gm', dosageForm: 'Injection', route: 'IV/IM', packaging: 'Vial', unit: 'Piece/Box' },
+        { id: 'med-6', generic: 'Omeprazole', brand: 'Seclo', companyId: 'comp-square', companyName: 'Square', strength: '20 mg', dosageForm: 'Tablet', route: 'Oral', packaging: 'Strip', unit: 'Box' },
+        { id: 'med-7', generic: 'Normal Saline 0.9%', brand: 'Solo NS', companyId: 'comp-square', companyName: 'Square', strength: '500 ml', dosageForm: 'IV Fluid', route: 'IV', packaging: 'Bag', unit: 'Bag' },
+      ],
+      allocations: [
+        { id: 'alloc-1', session: '2026-2027', hospital: 'SMCH', department: 'Surgery', ward: 'Surgery Male Ward', generic: 'Ceftriaxone', companyId: 'comp-square', companyName: 'Square', brand: 'Ceftron', strength: '1 gm', dosageForm: 'Injection', startDate: '2026-08-01', endDate: '2027-01-31', status: 'Active', overlapAck: false },
+        { id: 'alloc-2', session: '2026-2027', hospital: 'SMCH', department: 'Surgery', ward: 'Post-Op Unit', generic: 'Ceftriaxone', companyId: 'comp-radiant', companyName: 'Radiant', brand: 'Rofecin', strength: '2 gm', dosageForm: 'Injection', startDate: '2026-08-01', endDate: '2027-01-10', status: 'Expiring Soon', overlapAck: false },
+        { id: 'alloc-3', session: '2026-2027', hospital: 'SMCH', department: 'Medicine', ward: 'Medicine Unit 1', generic: 'Ceftriaxone', companyId: 'comp-healthcare', companyName: 'Healthcare', brand: 'Risef', strength: '1 gm', dosageForm: 'Injection', startDate: '2026-09-01', endDate: '2027-02-28', status: 'Active', overlapAck: false },
+        { id: 'alloc-4', session: '2026-2027', hospital: 'SMCH', department: 'Paediatrics', ward: 'Paediatrics General Ward', generic: 'Ceftriaxone', companyId: 'comp-radiant', companyName: 'Radiant', brand: 'Rofecin', strength: '1 gm', dosageForm: 'Injection', startDate: '2026-08-15', endDate: '2027-03-31', status: 'Active', overlapAck: false },
+        { id: 'alloc-5', session: '2025-2026', hospital: 'SMCH', department: 'Surgery', ward: 'Surgery Female Ward', generic: 'Ceftriaxone', companyId: 'comp-square', companyName: 'Square', brand: 'Ceftron', strength: '1 gm', dosageForm: 'Injection', startDate: '2025-07-01', endDate: '2026-06-30', status: 'Expired', overlapAck: false },
+      ],
+      agreements: [
+        {
+          id: 'agr-101',
+          session: '2026-2027',
+          title: 'SMCH Surgery & Academic Support Pact 2026',
+          companyId: 'comp-square',
+          companyName: 'Square',
+          startDate: '2026-08-01',
+          endDate: '2027-07-31',
+          status: 'Active',
+          allocationIds: ['alloc-1'],
+          supportActivities: ['Scientific Seminar', 'CME Programme', 'Financial Support'],
+          approvals: {
+            'President': { decision: 'Approved', by: 'Dr. Omar (President)', at: '2026-07-20 10:15', comment: 'Strategic fit for Surgery dept.' },
+            'General Secretary': { decision: 'Approved', by: 'Dr. Tareq (GS)', at: '2026-07-20 14:30', comment: 'Terms verified with rep.' },
+            'Fund In-charge': { decision: 'Approved', by: 'Fund In-charge', at: '2026-07-21 09:40', comment: '৳50,000 commitment recorded.' },
+            'Treasurer': { decision: 'Approved', by: 'Treasurer', at: '2026-07-21 16:05', comment: 'Approved for activation.' },
+          },
+          revisionHistory: [],
+        },
+        {
+          id: 'agr-102',
+          session: '2026-2027',
+          title: 'Radiant Paediatrics & Workshop Sponsorship',
+          companyId: 'comp-radiant',
+          companyName: 'Radiant',
+          startDate: '2026-08-15',
+          endDate: '2027-02-28',
+          status: 'Negotiating',
+          allocationIds: ['alloc-2', 'alloc-4'],
+          supportActivities: ['Workshop', 'Medical Equipment'],
+          approvals: {
+            'President': { decision: 'Approved', by: 'Dr. Omar (President)', at: '2026-12-18 11:10', comment: 'Good workshop schedule.' },
+            'General Secretary': { decision: 'Approved', by: 'Dr. Tareq (GS)', at: '2026-12-19 15:20', comment: 'Draft clauses look clean.' },
+            'Fund In-charge': { decision: 'Pending', by: '', at: '', comment: '' },
+            'Treasurer': { decision: 'Pending', by: '', at: '', comment: '' },
+          },
+          revisionHistory: [],
+        },
+        {
+          id: 'agr-103',
+          session: '2026-2027',
+          title: 'Healthcare Medicine Unit CME & Risef Pact',
+          companyId: 'comp-healthcare',
+          companyName: 'Healthcare',
+          startDate: '2026-09-01',
+          endDate: '2027-03-31',
+          status: 'Proposed',
+          allocationIds: ['alloc-3'],
+          supportActivities: ['CME Programme', 'Educational Support'],
+          approvals: {
+            'President': { decision: 'Pending', by: '', at: '', comment: '' },
+            'General Secretary': { decision: 'Pending', by: '', at: '', comment: '' },
+            'Fund In-charge': { decision: 'Pending', by: '', at: '', comment: '' },
+            'Treasurer': { decision: 'Pending', by: '', at: '', comment: '' },
+          },
+          revisionHistory: [],
+        },
+        {
+          id: 'agr-099',
+          session: '2025-2026',
+          title: 'Previous Session Square Annual Partnership',
+          companyId: 'comp-square',
+          companyName: 'Square',
+          startDate: '2025-07-01',
+          endDate: '2026-06-30',
+          status: 'Expired',
+          allocationIds: ['alloc-5'],
+          supportActivities: ['Conference Sponsorship'],
+          approvals: {
+            'President': { decision: 'Approved', by: 'Prev. President', at: '2025-06-25 10:00', comment: 'Archived.' },
+            'General Secretary': { decision: 'Approved', by: 'Prev. GS', at: '2025-06-25 12:00', comment: 'Archived.' },
+            'Fund In-charge': { decision: 'Approved', by: 'Prev. Fund In-charge', at: '2025-06-26 09:00', comment: 'Archived.' },
+            'Treasurer': { decision: 'Approved', by: 'Prev. Treasurer', at: '2025-06-26 14:00', comment: 'Archived.' },
+          },
+          revisionHistory: [],
+        },
+      ],
+      communications: [
+        { id: 'comm-1', session: '2026-2027', date: '2026-12-22', companyId: 'comp-square', companyName: 'Square', rep: 'Md. Rakibul Hasan', type: 'Physical Meeting', details: 'Reviewed Q4 Ceftron delivery & confirmed remaining ৳30,000 instalment timeline.', companyCommit: 'Release due instalment by Jan 15, 2027', idaCommit: 'Share Surgery utilization log', followUpDate: '2027-01-05', status: 'Pending Follow-up' },
+        { id: 'comm-2', session: '2026-2027', date: '2026-12-19', companyId: 'comp-radiant', companyName: 'Radiant', rep: 'Tariqul Islam', type: 'Phone Call', details: 'Discussed renewal requirement for Post-Op Unit Rofecin 2gm allocation.', companyCommit: 'Submit revised workshop proposal', idaCommit: 'Present draft at Fund In-charge review', followUpDate: '2026-12-30', status: 'In Progress' },
+        { id: 'comm-3', session: '2026-2027', date: '2026-12-14', companyId: 'comp-healthcare', companyName: 'Healthcare', rep: 'Nusrat Jahan', type: 'Official Visit', details: 'Visited SMCH IDA office regarding Risef CME seminar sponsorship.', companyCommit: 'Confirm speaker honourarium', idaCommit: 'Finalize seminar date in January', followUpDate: '2027-01-08', status: 'Scheduled' },
+        { id: 'comm-4', session: '2025-2026', date: '2026-06-15', companyId: 'comp-square', companyName: 'Square', rep: 'Farhana Yasmin', type: 'Email', details: 'Final handover summary for 2025–2026 session closure.', companyCommit: 'Zero pending dues confirmed', idaCommit: 'Archive record', followUpDate: '2026-06-30', status: 'Completed' },
+      ],
+      finance: [
+        {
+          id: 'fin-1',
+          session: '2026-2027',
+          companyId: 'comp-square',
+          companyName: 'Square',
+          agreementId: 'agr-101',
+          purpose: 'IDA Annual Scientific & CME Sponsorship',
+          promised: 50000,
+          payments: [
+            { id: 'pay-1', date: '2026-09-10', amount: 20000, method: 'Bank Transfer', ref: 'TRX-SQ-20260910', note: '1st partial instalment' },
+          ],
+        },
+        {
+          id: 'fin-2',
+          session: '2026-2027',
+          companyId: 'comp-radiant',
+          companyName: 'Radiant',
+          agreementId: 'agr-102',
+          purpose: 'Clinical Workshop & Equipment Support',
+          promised: 40000,
+          payments: [
+            { id: 'pay-2', date: '2026-11-05', amount: 15000, method: 'Cheque', ref: 'CHQ-RAD-8821', note: 'Advance commitment' },
+          ],
+        },
+        {
+          id: 'fin-3',
+          session: '2026-2027',
+          companyId: 'comp-healthcare',
+          companyName: 'Healthcare',
+          agreementId: 'agr-103',
+          purpose: 'Internal Medicine Educational Grant',
+          promised: 30000,
+          payments: [],
+        },
+      ],
+      inventory: [
+        { id: 'inv-1', session: '2026-2027', brand: 'Ceftron', generic: 'Ceftriaxone', strength: '1 gm', companyName: 'Square', type: 'Injection', baseUnit: 'Vial', batch: 'SQ-CF-2601', expiry: '2027-08-30', qty: 140, lowThreshold: 50, wardAllocated: 'Surgery Male Ward' },
+        { id: 'inv-2', session: '2026-2027', brand: 'Rofecin', generic: 'Ceftriaxone', strength: '2 gm', companyName: 'Radiant', type: 'Injection', baseUnit: 'Vial', batch: 'RAD-RF-2509', expiry: '2027-01-25', qty: 28, lowThreshold: 40, wardAllocated: 'Post-Op Unit' },
+        { id: 'inv-3', session: '2026-2027', brand: 'Risef', generic: 'Ceftriaxone', strength: '1 gm', companyName: 'Healthcare', type: 'Injection', baseUnit: 'Vial', batch: 'HC-RS-2604', expiry: '2027-11-15', qty: 85, lowThreshold: 35, wardAllocated: 'Medicine Unit 1' },
+        { id: 'inv-4', session: '2026-2027', brand: 'Seclo', generic: 'Omeprazole', strength: '20 mg', companyName: 'Square', type: 'Tablet', baseUnit: 'Piece', batch: 'SQ-SC-2611', expiry: '2028-02-20', qty: 500, lowThreshold: 200, wardAllocated: 'Central Store' },
+      ],
+      stockLedger: [
+        { id: 'led-1', date: '2026-12-01', action: 'Stock In', brand: 'Ceftron 1 gm', batch: 'SQ-CF-2601', qty: '+200 Vial', target: 'Central IDA Store (Physical Receipt)', by: 'Inventory Manager' },
+        { id: 'led-2', date: '2026-12-08', action: 'Stock Out', brand: 'Ceftron 1 gm', batch: 'SQ-CF-2601', qty: '-60 Vial', target: 'Surgery Male Ward', by: 'Inventory Manager' },
+        { id: 'led-3', date: '2026-12-12', action: 'Stock In', brand: 'Seclo 20 mg', batch: 'SQ-SC-2611', qty: '+500 Piece', target: 'Central IDA Store (5 Boxes)', by: 'Inventory Manager' },
+      ],
+      rbac: {
+        'Super Admin': { Dashboard: true, Companies: true, Medicines: true, Allocations: true, Agreements: true, Communications: true, Finance: true, Inventory: true, RBAC: true },
+        'President': { Dashboard: true, Companies: true, Medicines: true, Allocations: true, Agreements: true, Communications: true, Finance: true, Inventory: true, RBAC: true },
+        'General Secretary': { Dashboard: true, Companies: true, Medicines: true, Allocations: true, Agreements: true, Communications: true, Finance: true, Inventory: false, RBAC: false },
+        'Fund In-charge': { Dashboard: true, Companies: true, Medicines: false, Allocations: true, Agreements: true, Communications: true, Finance: true, Inventory: false, RBAC: false },
+        'Treasurer': { Dashboard: true, Companies: true, Medicines: false, Allocations: true, Agreements: true, Communications: false, Finance: true, Inventory: false, RBAC: false },
+        'Inventory Manager': { Dashboard: true, Companies: false, Medicines: true, Allocations: true, Agreements: false, Communications: false, Finance: false, Inventory: true, RBAC: false },
+        'Additional Admin': { Dashboard: true, Companies: true, Medicines: true, Allocations: false, Agreements: false, Communications: true, Finance: false, Inventory: true, RBAC: false },
+      },
+      auditTrail: [
+        { id: 'aud-1', at: '2026-12-22 15:10', user: 'General Secretary', action: 'LOG_COMMUNICATION', target: 'Square Pharmaceuticals', detail: 'Recorded physical meeting & follow-up 2027-01-05' },
+        { id: 'aud-2', at: '2026-12-19 15:20', user: 'General Secretary', action: 'APPROVE_AGREEMENT', target: 'agr-102 (Radiant)', detail: 'Second Approval granted (Status: Negotiating)' },
+        { id: 'aud-3', at: '2026-12-12 11:05', user: 'Inventory Manager', action: 'STOCK_IN', target: 'Seclo 20 mg (SQ-SC-2611)', detail: 'Converted 5 Boxes → 500 Pieces upon physical receipt' },
+        { id: 'aud-4', at: '2026-09-10 13:45', user: 'Fund In-charge', action: 'RECORD_PAYMENT', target: 'Square (৳50,000)', detail: 'Received ৳20,000 partial payment; Due: ৳30,000' },
+      ],
+    });
+
+    let state = initialState();
+    let financeChart = null;
+    let deptChart = null;
+
+    // Helpers
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function fmtBDT(num) {
+      return '৳' + Number(num || 0).toLocaleString('en-IN');
+    }
+
+    function nowStamp() {
+      const d = new Date();
+      return d.toISOString().slice(0, 16).replace('T', ' ');
+    }
+
+    function isReadOnly() {
+      return state.activeSession !== '2026-2027';
+    }
+
+    function canAccess(moduleName) {
+      return Boolean(state.rbac[state.activeRole]?.[moduleName]);
+    }
+
+    function daysUntil(dateStr) {
+      const now = new Date('2026-12-27');
+      const target = new Date(dateStr);
+      return Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+    }
+
+    function addAudit(action, target, detail) {
+      state.auditTrail.unshift({
+        id: 'aud-' + Date.now(),
+        at: nowStamp(),
+        user: state.activeRole,
+        action,
+        target,
+        detail,
+      });
+    }
+
+    function showToast(msg, type = 'success') {
+      const el = document.createElement('div');
+      const colors = type === 'error' ? 'bg-rose-600 text-white' : type === 'warn' ? 'bg-amber-500 text-white' : 'bg-slate-900 text-white';
+      el.className = `fade-in rounded-xl px-4 py-2.5 text-xs font-semibold shadow-lg flex items-center gap-2 ${colors}`;
+      el.innerHTML = `<span>${esc(msg)}</span>`;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function statusBadge(status) {
+      const map = {
+        Active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        Approved: 'bg-teal-50 text-teal-700 border-teal-200',
+        Negotiating: 'bg-blue-50 text-blue-700 border-blue-200',
+        Proposed: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        'Expiring Soon': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Returned for Revision': 'bg-rose-50 text-rose-700 border-rose-200',
+        Expired: 'bg-slate-100 text-slate-600 border-slate-200',
+        Cancelled: 'bg-slate-100 text-slate-500 border-slate-200',
+        'Pending Follow-up': 'bg-amber-50 text-amber-700 border-amber-200',
+        'In Progress': 'bg-blue-50 text-blue-700 border-blue-200',
+        Scheduled: 'bg-teal-50 text-teal-700 border-teal-200',
+        Completed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      };
+      const cls = map[status] || 'bg-slate-100 text-slate-700 border-slate-200';
+      return `<span class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap ${cls}">${esc(status)}</span>`;
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      const overlay = document.getElementById('modalOverlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modalOverlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function requireWritable() {
+      if (isReadOnly()) {
+        showToast('Archived 2025–2026 session is read-only. Switch to 2026–2027 to make changes.', 'warn');
+        return false;
+      }
+      return true;
+    }
+
+    // Navigation
+    function renderNav() {
+      const nav = document.getElementById('navLinks');
+      nav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeTab === item.id;
+        const allowed = canAccess(item.module);
+        return `
+          <button data-nav="${item.id}" class="${active ? 'sidebar-item-active' : 'sidebar-item text-slate-300 hover:bg-slate-800 hover:text-white'} ${!allowed ? 'opacity-45' : ''} flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-semibold transition">
+            <i data-lucide="${item.icon}" class="h-4 w-4 shrink-0"></i>
+            <span class="truncate">${esc(item.label)}</span>
+            ${!allowed ? '<i data-lucide="lock" class="ml-auto h-3 w-3 text-slate-500"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+      nav.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-nav');
+          state.activeTab = target;
+          toggleMobileSidebar(false);
+          renderAll();
+        });
+      });
+    }
+
+    function toggleMobileSidebar(show) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('mobileBackdrop');
+      if (show) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    // Finance Calculations
+    function getFinanceTotals(session) {
+      const list = state.finance.filter(f => f.session === session);
+      let promised = 0, received = 0;
+      list.forEach(f => {
+        promised += f.promised;
+        received += f.payments.reduce((a, p) => a + p.amount, 0);
+      });
+      return { promised, received, due: Math.max(0, promised - received), list };
+    }
+
+    // Destroy Charts safely
+    function destroyCharts() {
+      if (financeChart) { financeChart.destroy(); financeChart = null; }
+      if (deptChart) { deptChart.destroy(); deptChart = null; }
+    }
+
+    // =========================================================================
+    // View Renderers
+    // =========================================================================
+    function renderAll() {
+      destroyCharts();
+      renderNav();
+
+      const item = NAV_ITEMS.find(n => n.id === state.activeTab) || NAV_ITEMS[0];
+      document.getElementById('pageTitle').textContent = item.label;
+
+      const banner = document.getElementById('archivedBanner');
+      if (isReadOnly()) banner.classList.remove('hidden');
+      else banner.classList.add('hidden');
+
+      const main = document.getElementById('mainContent');
+
+      if (!canAccess(item.module)) {
+        main.innerHTML = `
+          <div class="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+            <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+              <i data-lucide="shield-x" class="h-6 w-6"></i>
+            </div>
+            <h2 class="text-base font-bold text-slate-900">Access Restricted by Configurable RBAC</h2>
+            <p class="mt-1 text-xs text-slate-500">Current role <strong>${esc(state.activeRole)}</strong> does not have permission to view <strong>${esc(item.label)}</strong>. Switch role to <strong>Super Admin</strong> or <strong>President</strong> to configure permissions.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      switch (state.activeTab) {
+        case 'dashboard': renderDashboard(main); break;
+        case 'companies': renderCompanies(main); break;
+        case 'medicines': renderMedicines(main); break;
+        case 'allocations': renderAllocations(main); break;
+        case 'agreements': renderAgreements(main); break;
+        case 'communications': renderCommunications(main); break;
+        case 'finance': renderFinance(main); break;
+        case 'inventory': renderInventory(main); break;
+        case 'rbac': renderRBAC(main); break;
+      }
+      lucide.createIcons();
+    }
+
+    // 1. DASHBOARD
+    function renderDashboard(main) {
+      const s = state.activeSession;
+      const sessionAllocs = state.allocations.filter(a => a.session === s);
+      const activeAllocs = sessionAllocs.filter(a => a.status === 'Active' || a.status === 'Expiring Soon').length;
+      const expiringAllocs = sessionAllocs.filter(a => a.status === 'Expiring Soon' || (a.status === 'Active' && daysUntil(a.endDate) <= 30)).length;
+      const sessionAgs = state.agreements.filter(a => a.session === s);
+      const activeAgs = sessionAgs.filter(a => a.status === 'Active').length;
+      const pendingApprovals = sessionAgs.filter(a => ['Proposed', 'Negotiating', 'Returned for Revision'].includes(a.status)).length;
+      const fin = getFinanceTotals(s);
+      const sessionInv = state.inventory.filter(i => i.session === s);
+      const totalStock = sessionInv.reduce((acc, i) => acc + i.qty, 0);
+      const lowStockCount = sessionInv.filter(i => i.qty <= i.lowThreshold).length;
+      const nearExpiryCount = sessionInv.filter(i => daysUntil(i.expiry) <= 45).length;
+      const sessionComms = state.communications.filter(c => c.session === s);
+
+      const kpi = (label, value, sub, icon, accent) => `
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:shadow transition">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">${esc(label)}</div>
+              <div class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">${esc(value)}</div>
+            </div>
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${accent}">
+              <i data-lucide="${icon}" class="h-4.5 w-4.5"></i>
+            </div>
+          </div>
+          <div class="mt-2 text-[11px] font-medium text-slate-500">${esc(sub)}</div>
+        </div>
+      `;
+
+      main.innerHTML = `
+        <div class="fade-in space-y-5">
+          <!-- KPI Grid -->
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            ${kpi('Pharma Companies', state.companies.length, 'Registered corporate profiles', 'building-2', 'bg-teal-50 text-teal-700')}
+            ${kpi('Active Agreements', activeAgs, `${pendingApprovals} pending 4-level approval`, 'file-signature', 'bg-blue-50 text-blue-700')}
+            ${kpi('Active Allocations', activeAllocs, `${expiringAllocs} expiring soon (no auto-renew)`, 'git-branch', 'bg-indigo-50 text-indigo-700')}
+            ${kpi('Inventory Stock', totalStock.toLocaleString(), `${lowStockCount} low stock • ${nearExpiryCount} near expiry`, 'boxes', 'bg-amber-50 text-amber-700')}
+          </div>
+
+          <!-- Financial Highlight Strip -->
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-semibold uppercase text-slate-500">Sponsorship Promised</div>
+                <div class="mt-0.5 text-xl font-extrabold text-slate-900">${fmtBDT(fin.promised)}</div>
+              </div>
+              <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">Session ${esc(s)}</span>
+            </div>
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4 shadow-sm flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-semibold uppercase text-emerald-700">Sponsorship Received</div>
+                <div class="mt-0.5 text-xl font-extrabold text-emerald-800">${fmtBDT(fin.received)}</div>
+              </div>
+              <i data-lucide="check-circle-2" class="h-6 w-6 text-emerald-600"></i>
+            </div>
+            <div class="rounded-2xl border border-rose-200 bg-rose-50/50 p-4 shadow-sm flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-semibold uppercase text-rose-700">Outstanding Dues</div>
+                <div class="mt-0.5 text-xl font-extrabold text-rose-800">${fmtBDT(fin.due)}</div>
+              </div>
+              <i data-lucide="clock" class="h-6 w-6 text-rose-600"></i>
+            </div>
+          </div>
+
+          <!-- Charts -->
+          <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div class="mb-3 flex items-center justify-between">
+                <h2 class="text-sm font-bold text-slate-900">Sponsorship Overview by Company (BDT)</h2>
+                <span class="text-[11px] font-medium text-slate-400">Promised vs Received vs Due</span>
+              </div>
+              <div class="relative h-72"><canvas id="financeChart"></canvas></div>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div class="mb-3 flex items-center justify-between">
+                <h2 class="text-sm font-bold text-slate-900">Medicine Brand Allocations by Department</h2>
+                <span class="text-[11px] font-medium text-slate-400">Active &amp; Expiring</span>
+              </div>
+              <div class="relative h-72"><canvas id="deptChart"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Bottom Operational Panels -->
+          <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <!-- Alerts Panel -->
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <h2 class="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900">
+                <i data-lucide="bell-ring" class="h-4 w-4 text-amber-500"></i>
+                Priority Alerts &amp; Approvals
+              </h2>
+              <div class="space-y-2">
+                ${sessionAgs.filter(a => a.status !== 'Active' && a.status !== 'Expired').map(a => `
+                  <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3">
+                    <div class="min-w-0">
+                      <div class="truncate text-xs font-bold text-slate-800">${esc(a.title)}</div>
+                      <div class="text-[11px] text-slate-500">${esc(a.companyName)} • Needs 4-Level Approval</div>
+                    </div>
+                    ${statusBadge(a.status)}
+                  </div>
+                `).join('')}
+                ${sessionInv.filter(i => i.qty <= i.lowThreshold || daysUntil(i.expiry) <= 45).map(i => `
+                  <div class="flex items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+                    <div class="min-w-0">
+                      <div class="truncate text-xs font-bold text-amber-900">${esc(i.brand)} ${esc(i.strength)} (${esc(i.batch)})</div>
+                      <div class="text-[11px] text-amber-700">Stock: ${i.qty} ${esc(i.baseUnit)} (Threshold: ${i.lowThreshold}) • Exp: ${esc(i.expiry)}</div>
+                    </div>
+                    <span class="rounded-full bg-amber-600 px-2 py-0.5 text-[10px] font-bold text-white shrink-0">ALERT</span>
+                  </div>
+                `).join('')}
+                ${sessionAgs.filter(a => a.status !== 'Active' && a.status !== 'Expired').length === 0 && lowStockCount === 0 && nearExpiryCount === 0
+                  ? '<p class="text-xs text-slate-400">No urgent alerts for this session.</p>' : ''}
+              </div>
+            </div>
+
+            <!-- Upcoming Follow-ups -->
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div class="mb-3 flex items-center justify-between">
+                <h2 class="flex items-center gap-2 text-sm font-bold text-slate-900">
+                  <i data-lucide="calendar-clock" class="h-4 w-4 text-teal-600"></i>
+                  Recent Communications &amp; Follow-ups
+                </h2>
+                <button id="dashGoComm" class="text-[11px] font-semibold text-teal-700 hover:underline">View All</button>
+              </div>
+              <div class="space-y-2">
+                ${sessionComms.slice(0, 4).map(c => `
+                  <div class="rounded-xl border border-slate-100 bg-slate-50 p-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-bold text-slate-800">${esc(c.companyName)} — ${esc(c.type)}</span>
+                      ${statusBadge(c.status)}
+                    </div>
+                    <p class="mt-1 text-[11px] text-slate-600">${esc(c.details)}</p>
+                    <div class="mt-1.5 flex flex-wrap gap-3 text-[10px] font-semibold text-slate-500">
+                      <span>Rep: ${esc(c.rep)}</span>
+                      <span class="text-teal-700">Follow-up: ${esc(c.followUpDate)}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('dashGoComm')?.addEventListener('click', () => {
+        state.activeTab = 'communications';
+        renderAll();
+      });
+
+      // Render Finance Chart
+      const fcCtx = document.getElementById('financeChart');
+      if (fcCtx) {
+        const labels = fin.list.map(f => f.companyName);
+        const promisedData = fin.list.map(f => f.promised);
+        const receivedData = fin.list.map(f => f.payments.reduce((a, p) => a + p.amount, 0));
+        const dueData = fin.list.map((f, idx) => Math.max(0, f.promised - receivedData[idx]));
+        financeChart = new Chart(fcCtx, {
+          type: 'bar',
+          data: {
+            labels: labels.length ? labels : ['No Data'],
+            datasets: [
+              { label: 'Promised', data: promisedData.length ? promisedData : [0], backgroundColor: '#64748b', borderRadius: 6 },
+              { label: 'Received', data: receivedData.length ? receivedData : [0], backgroundColor: '#0d9488', borderRadius: 6 },
+              { label: 'Due', data: dueData.length ? dueData : [0], backgroundColor: '#e11d48', borderRadius: 6 },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+            scales: { y: { beginAtZero: true } },
+          },
+        });
+      }
+
+      // Render Dept Chart
+      const dcCtx = document.getElementById('deptChart');
+      if (dcCtx) {
+        const counts = {};
+        DEPARTMENTS.forEach(d => counts[d.name] = 0);
+        sessionAllocs.forEach(a => {
+          counts[a.department] = (counts[a.department] || 0) + 1;
+        });
+        deptChart = new Chart(dcCtx, {
+          type: 'doughnut',
+          data: {
+            labels: Object.keys(counts),
+            datasets: [{
+              data: Object.values(counts),
+              backgroundColor: ['#0d9488', '#3b82f6', '#6366f1', '#f59e0b', '#64748b'],
+              borderWidth: 2,
+              borderColor: '#ffffff',
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+          },
+        });
+      }
+    }
+
+    // 2. PHARMA COMPANIES
+    function renderCompanies(main) {
+      const selected = state.companies.find(c => c.id === state.selectedCompanyId) || state.companies[0];
+      const ags = state.agreements.filter(a => a.companyId === selected.id);
+      const comms = state.communications.filter(c => c.companyId === selected.id);
+      const fin = state.finance.filter(f => f.companyId === selected.id);
+      const totalPromised = fin.reduce((a, f) => a + f.promised, 0);
+      const totalReceived = fin.reduce((a, f) => a + f.payments.reduce((x, p) => x + p.amount, 0), 0);
+
+      main.innerHTML = `
+        <div class="fade-in space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs text-slate-500">Complete corporate profiles, multiple representatives, commitments &amp; agreement history.</p>
+            </div>
+            <button id="addCompanyBtn" class="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-700">
+              <i data-lucide="plus" class="h-4 w-4"></i> Add Company
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <!-- List -->
+            <div class="space-y-2.5">
+              ${state.companies.map(c => {
+                const isSel = c.id === selected.id;
+                return `
+                  <button data-select-comp="${c.id}" class="w-full rounded-2xl border p-4 text-left transition ${isSel ? 'border-teal-500 bg-teal-50/40 ring-1 ring-teal-500' : 'border-slate-200 bg-white hover:border-teal-300'}">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="text-sm font-bold text-slate-900">${esc(c.shortName)}</div>
+                        <div class="text-[11px] text-slate-500">${esc(c.name)}</div>
+                      </div>
+                      ${statusBadge(c.status)}
+                    </div>
+                    <div class="mt-2.5 flex items-center gap-3 text-[11px] text-slate-500">
+                      <span>${c.reps.length} Rep(s)</span>
+                      <span>First contact: ${esc(c.firstContact)}</span>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Profile Detail -->
+            <div class="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-5">
+              <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div>
+                  <h2 class="text-lg font-extrabold text-slate-900">${esc(selected.name)}</h2>
+                  <p class="mt-1 text-xs text-slate-600">${esc(selected.about)}</p>
+                  <div class="mt-2 text-[11px] font-semibold text-teal-700">First Contact Date: ${esc(selected.firstContact)}</div>
+                </div>
+                <button id="addRepBtn" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                  <i data-lucide="user-plus" class="h-3.5 w-3.5"></i> Add Rep
+                </button>
+              </div>
+
+              <!-- Sponsorship Snapshot -->
+              <div class="grid grid-cols-3 gap-2.5">
+                <div class="rounded-xl bg-slate-50 p-3 text-center">
+                  <div class="text-[10px] font-semibold uppercase text-slate-500">Promised</div>
+                  <div class="text-sm font-extrabold text-slate-900">${fmtBDT(totalPromised)}</div>
+                </div>
+                <div class="rounded-xl bg-emerald-50 p-3 text-center">
+                  <div class="text-[10px] font-semibold uppercase text-emerald-700">Received</div>
+                  <div class="text-sm font-extrabold text-emerald-800">${fmtBDT(totalReceived)}</div>
+                </div>
+                <div class="rounded-xl bg-rose-50 p-3 text-center">
+                  <div class="text-[10px] font-semibold uppercase text-rose-700">Due</div>
+                  <div class="text-sm font-extrabold text-rose-800">${fmtBDT(Math.max(0, totalPromised - totalReceived))}</div>
+                </div>
+              </div>
+
+              <!-- Representatives -->
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-2">Representatives (${selected.reps.length})</h3>
+                <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  ${selected.reps.map(r => `
+                    <div class="rounded-xl border border-slate-200 p-3">
+                      <div class="text-xs font-bold text-slate-900">${esc(r.name)}</div>
+                      <div class="text-[11px] font-medium text-teal-700">${esc(r.designation)}</div>
+                      <div class="mt-1.5 text-[11px] text-slate-600">${esc(r.phone)}</div>
+                      <div class="text-[11px] text-slate-500 truncate">${esc(r.email)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Commitments -->
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div class="rounded-xl border border-teal-100 bg-teal-50/40 p-3">
+                  <div class="text-xs font-bold text-teal-900 mb-1.5">Company Commitments</div>
+                  <ul class="space-y-1 text-xs text-slate-700 list-disc list-inside">
+                    ${selected.companyCommitments.map(x => `<li>${esc(x)}</li>`).join('')}
+                  </ul>
+                </div>
+                <div class="rounded-xl border border-blue-100 bg-blue-50/40 p-3">
+                  <div class="text-xs font-bold text-blue-900 mb-1.5">IDA Commitments</div>
+                  <ul class="space-y-1 text-xs text-slate-700 list-disc list-inside">
+                    ${selected.idaCommitments.map(x => `<li>${esc(x)}</li>`).join('')}
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Agreements & History -->
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <h3 class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-2">Agreements (${ags.length})</h3>
+                  <div class="space-y-1.5">
+                    ${ags.map(a => `
+                      <div class="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2">
+                        <span class="truncate text-[11px] font-semibold text-slate-800">${esc(a.title)}</span>
+                        ${statusBadge(a.status)}
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+                <div>
+                  <h3 class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-2">Meeting History (${comms.length})</h3>
+                  <div class="space-y-1.5">
+                    ${comms.slice(0, 3).map(cm => `
+                      <div class="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-[11px]">
+                        <div class="font-semibold text-slate-800">${esc(cm.date)} • ${esc(cm.type)}</div>
+                        <div class="text-slate-500 truncate">${esc(cm.details)}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      main.querySelectorAll('[data-select-comp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedCompanyId = btn.getAttribute('data-select-comp');
+          renderAll();
+        });
+      });
+
+      document.getElementById('addCompanyBtn')?.addEventListener('click', () => {
+        if (!requireWritable()) return;
+        openModal('Add Pharmaceutical Company', `
+          <form id="newCompForm" class="space-y-3">
+            <div><label class="text-xs font-semibold text-slate-700">Full Company Name</label><input required name="name" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="e.g., Incepta Pharmaceuticals Ltd." /></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold text-slate-700">Short Name</label><input required name="shortName" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="e.g., Incepta" /></div>
+              <div><label class="text-xs font-semibold text-slate-700">First Contact Date</label><input required type="date" name="firstContact" value="2026-12-27" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+            </div>
+            <div><label class="text-xs font-semibold text-slate-700">Profile Summary</label><textarea name="about" rows="2" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="Key therapeutic focus or partnership notes"></textarea></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold text-slate-700">Primary Rep Name</label><input required name="repName" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div><label class="text-xs font-semibold text-slate-700">Designation</label><input required name="repDesig" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" value="Medical Promotion Officer" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold text-slate-700">Phone</label><input name="repPhone" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="+880 1..." /></div>
+              <div><label class="text-xs font-semibold text-slate-700">Email</label><input name="repEmail" type="email" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="rep@company.example" /></div>
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-teal-600 py-2.5 text-xs font-bold text-white hover:bg-teal-700">Save Company Profile</button>
+          </form>
+        `);
+        document.getElementById('newCompForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const id = 'comp-' + Date.now();
+          state.companies.push({
+            id,
+            name: fd.get('name').trim(),
+            shortName: fd.get('shortName').trim(),
+            firstContact: fd.get('firstContact'),
+            status: 'Active',
+            about: fd.get('about').trim() || 'Corporate pharmaceutical partner.',
+            reps: [{ name: fd.get('repName').trim(), designation: fd.get('repDesig').trim(), phone: fd.get('repPhone').trim() || '—', email: fd.get('repEmail').trim() || '—' }],
+            companyCommitments: ['Initial onboarding discussion'],
+            idaCommitments: ['Baseline relationship registration'],
+          });
+          state.selectedCompanyId = id;
+          addAudit('CREATE_COMPANY', fd.get('shortName'), 'Added new pharma company profile');
+          closeModal();
+          showToast('Company profile added');
+          renderAll();
+        });
+      });
+
+      document.getElementById('addRepBtn')?.addEventListener('click', () => {
+        if (!requireWritable()) return;
+        openModal(`Add Representative — ${selected.shortName}`, `
+          <form id="newRepForm" class="space-y-3">
+            <div><label class="text-xs font-semibold text-slate-700">Name</label><input required name="name" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+            <div><label class="text-xs font-semibold text-slate-700">Designation</label><input required name="designation" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold text-slate-700">Phone</label><input name="phone" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div><label class="text-xs font-semibold text-slate-700">Email</label><input name="email" type="email" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-teal-600 py-2.5 text-xs font-bold text-white hover:bg-teal-700">Add Representative</button>
+          </form>
+        `);
+        document.getElementById('newRepForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          selected.reps.push({
+            name: fd.get('name').trim(),
+            designation: fd.get('designation').trim(),
+            phone: fd.get('phone').trim() || '—',
+            email: fd.get('email').trim() || '—',
+          });
+          addAudit('ADD_REPRESENTATIVE', selected.shortName, `Added rep ${fd.get('name')}`);
+          closeModal();
+          showToast('Representative added');
+          renderAll();
+        });
+      });
+    }
+
+    // 3. MEDICINE & BRAND DATABASE
+    function renderMedicines(main) {
+      const q = state.filters.medSearch.toLowerCase();
+      const filtered = state.medicines.filter(m => {
+        const matchQ = !q || m.generic.toLowerCase().includes(q) || m.brand.toLowerCase().includes(q) || m.companyName.toLowerCase().includes(q);
+        const matchC = state.filters.medCompany === 'ALL' || m.companyId === state.filters.medCompany;
+        return matchQ && matchC;
+      });
+
+      main.innerHTML = `
+        <div class="fade-in space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+              <input id="medSearchInput" type="text" value="${esc(state.filters.medSearch)}" placeholder="Search Generic, Brand, or Company..." class="w-full sm:w-64 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-teal-500 focus:outline-none" />
+              <select id="medCompanyFilter" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700">
+                <option value="ALL">All Companies</option>
+                ${state.companies.map(c => `<option value="${c.id}" ${state.filters.medCompany === c.id ? 'selected' : ''}>${esc(c.shortName)}</option>`).join('')}
+              </select>
+            </div>
+            <button id="addMedBtn" class="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-700">
+              <i data-lucide="plus" class="h-4 w-4"></i> Add Brand
+            </button>
+          </div>
+
+          <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                  <tr>
+                    <th class="px-4 py-3">Generic</th>
+                    <th class="px-4 py-3">Brand</th>
+                    <th class="px-4 py-3">Company</th>
+                    <th class="px-4 py-3">Strength</th>
+                    <th class="px-4 py-3">Dosage Form</th>
+                    <th class="px-4 py-3">Route</th>
+                    <th class="px-4 py-3">Packaging</th>
+                    <th class="px-4 py-3">Unit</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${filtered.map(m => `
+                    <tr class="hover:bg-slate-50/80">
+                      <td class="px-4 py-3 font-bold text-slate-900">${esc(m.generic)}</td>
+                      <td class="px-4 py-3 font-semibold text-teal-700">${esc(m.brand)}</td>
+                      <td class="px-4 py-3 text-slate-700">${esc(m.companyName)}</td>
+                      <td class="px-4 py-3 text-slate-700">${esc(m.strength)}</td>
+                      <td class="px-4 py-3"><span class="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium">${esc(m.dosageForm)}</span></td>
+                      <td class="px-4 py-3 text-slate-600">${esc(m.route)}</td>
+                      <td class="px-4 py-3 text-slate-600">${esc(m.packaging)}</td>
+                      <td class="px-4 py-3 text-slate-600">${esc(m.unit)}</td>
+                    </tr>
+                  `).join('')}
+                  ${filtered.length === 0 ? '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">No medicines match your filter.</td></tr>' : ''}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('medSearchInput').addEventListener('input', e => {
+        state.filters.medSearch = e.target.value;
+        renderMedicines(main);
+        lucide.createIcons();
+        const inp = document.getElementById('medSearchInput');
+        inp.focus();
+        inp.setSelectionRange(inp.value.length, inp.value.length);
+      });
+      document.getElementById('medCompanyFilter').addEventListener('change', e => {
+        state.filters.medCompany = e.target.value;
+        renderAll();
+      });
+      document.getElementById('addMedBtn').addEventListener('click', () => {
+        if (!requireWritable()) return;
+        openModal('Add Generic → Brand Entry', `
+          <form id="newMedForm" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold text-slate-700">Generic Name</label><input required name="generic" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="e.g., Azithromycin" /></div>
+              <div><label class="text-xs font-semibold text-slate-700">Brand Name</label><input required name="brand" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="e.g., Zimax" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold text-slate-700">Company</label>
+                <select name="companyId" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">
+                  ${state.companies.map(c => `<option value="${c.id}">${esc(c.shortName)}</option>`).join('')}
+                </select>
+              </div>
+              <div><label class="text-xs font-semibold text-slate-700">Strength</label><input required name="strength" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="e.g., 500 mg" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold text-slate-700">Dosage Form</label>
+                <select name="dosageForm" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">
+                  <option>Injection</option><option>Tablet</option><option>Syrup</option><option>IV Fluid</option>
+                </select>
+              </div>
+              <div><label class="text-xs font-semibold text-slate-700">Route</label><input name="route" value="IV/IM" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold text-slate-700">Packaging</label><input name="packaging" value="Vial" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div><label class="text-xs font-semibold text-slate-700">Unit</label><input name="unit" value="Piece/Box" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-teal-600 py-2.5 text-xs font-bold text-white hover:bg-teal-700">Save to Catalogue</button>
+          </form>
+        `);
+        document.getElementById('newMedForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const comp = state.companies.find(c => c.id === fd.get('companyId'));
+          state.medicines.push({
+            id: 'med-' + Date.now(),
+            generic: fd.get('generic').trim(),
+            brand: fd.get('brand').trim(),
+            companyId: comp.id,
+            companyName: comp.shortName,
+            strength: fd.get('strength').trim(),
+            dosageForm: fd.get('dosageForm'),
+            route: fd.get('route').trim(),
+            packaging: fd.get('packaging').trim(),
+            unit: fd.get('unit').trim(),
+          });
+          addAudit('ADD_MEDICINE', `${fd.get('brand')} (${fd.get('generic')})`, `Added ${fd.get('strength')} under ${comp.shortName}`);
+          closeModal();
+          showToast('Brand added to database');
+          renderAll();
+        });
+      });
+    }
+
+    // 4. MEDICINE BRAND ALLOCATION SYSTEM (Core Business Logic)
+    function renderAllocations(main) {
+      const s = state.activeSession;
+      const list = state.allocations.filter(a => a.session === s && (state.filters.allocDept === 'ALL' || a.department === state.filters.allocDept));
+
+      main.innerHTML = `
+        <div class="fade-in space-y-4">
+          <div class="rounded-2xl border border-teal-200 bg-teal-50/60 p-4 text-xs text-teal-900">
+            <div class="font-bold flex items-center gap-1.5"><i data-lucide="info" class="h-4 w-4 text-teal-700"></i> Core Business Rule — No Auto-Renewal</div>
+            <p class="mt-1 text-teal-800">Hospital → Department → Ward/Unit → Generic → Company → Brand → Strength → Duration. Expired allocations never renew automatically; a new Agreement/Approval is required. Overlapping Generic allocations inside the same Ward trigger a Warning requiring explicit Acknowledgement.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <select id="allocDeptFilter" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700">
+              <option value="ALL">All Departments</option>
+              ${DEPARTMENTS.map(d => `<option value="${d.name}" ${state.filters.allocDept === d.name ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}
+            </select>
+            <button id="newAllocBtn" class="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-700">
+              <i data-lucide="plus" class="h-4 w-4"></i> New Brand Allocation
+            </button>
+          </div>
+
+          <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                  <tr>
+                    <th class="px-4 py-3">Department / Ward</th>
+                    <th class="px-4 py-3">Generic</th>
+                    <th class="px-4 py-3">Strength</th>
+                    <th class="px-4 py-3">Company</th>
+                    <th class="px-4 py-3">Brand</th>
+                    <th class="px-4 py-3">Duration</th>
+                    <th class="px-4 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${list.map(a => `
+                    <tr class="hover:bg-slate-50/80">
+                      <td class="px-4 py-3">
+                        <div class="font-bold text-slate-900">${esc(a.department)}</div>
+                        <div class="text-[11px] text-slate-500">${esc(a.ward)}</div>
+                      </td>
+                      <td class="px-4 py-3 font-semibold text-slate-800">${esc(a.generic)}</td>
+                      <td class="px-4 py-3 text-slate-700">${esc(a.strength)}</td>
+                      <td class="px-4 py-3 text-slate-700">${esc(a.companyName)}</td>
+                      <td class="px-4 py-3 font-bold text-teal-700">${esc(a.brand)}</td>
+                      <td class="px-4 py-3 text-[11px] text-slate-600 whitespace-nowrap">${esc(a.startDate)} → ${esc(a.endDate)}</td>
+                      <td class="px-4 py-3">
+                        ${statusBadge(a.status)}
+                        ${a.overlapAck ? '<div class="mt-0.5 text-[10px] font-semibold text-amber-700">Overlap Acknowledged</div>' : ''}
+                      </td>
+                    </tr>
+                  `).join('')}
+                  ${list.length === 0 ? '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">No allocations found for this session/department.</td></tr>' : ''}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('allocDeptFilter').addEventListener('change', e => {
+        state.filters.allocDept = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('newAllocBtn').addEventListener('click', () => {
+        if (!requireWritable()) return;
+        const firstDept = DEPARTMENTS[0];
+        openModal('New Medicine Brand Allocation', `
+          <form id="newAllocForm" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-semibold text-slate-700">Department</label>
+                <select id="alDept" name="department" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">
+                  ${DEPARTMENTS.map(d => `<option value="${esc(d.name)}">${esc(d.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-700">Ward / Unit</label>
+                <select id="alWard" name="ward" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">
+                  ${firstDept.wards.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-700">Generic → Brand → Company → Strength</label>
+              <select id="alMed" name="medId" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">
+                ${state.medicines.map(m => `<option value="${m.id}">${esc(m.generic)} — ${esc(m.brand)} (${esc(m.companyName)}, ${esc(m.strength)})</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold text-slate-700">Start Date</label><input id="alStart" required type="date" name="startDate" value="2026-12-27" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div><label class="text-xs font-semibold text-slate-700">End Date</label><input id="alEnd" required type="date" name="endDate" value="2027-06-30" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+            </div>
+            <div id="overlapWarningBox" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+              <div class="font-bold flex items-center gap-1.5"><i data-lucide="alert-triangle" class="h-4 w-4 text-amber-600"></i> Overlapping Allocation Warning</div>
+              <p id="overlapWarningText" class="mt-1 text-[11px]"></p>
+              <label class="mt-2 flex items-start gap-2 font-semibold cursor-pointer">
+                <input id="overlapAckCheck" type="checkbox" class="mt-0.5 rounded border-amber-400 text-amber-600" />
+                <span>I acknowledge this overlapping Generic allocation in the same Ward and confirm saving.</span>
+              </label>
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-teal-600 py-2.5 text-xs font-bold text-white hover:bg-teal-700">Save Allocation</button>
+          </form>
+        `);
+
+        const deptSel = document.getElementById('alDept');
+        const wardSel = document.getElementById('alWard');
+        const medSel = document.getElementById('alMed');
+        const startInp = document.getElementById('alStart');
+        const endInp = document.getElementById('alEnd');
+        const warnBox = document.getElementById('overlapWarningBox');
+        const warnText = document.getElementById('overlapWarningText');
+        const ackCheck = document.getElementById('overlapAckCheck');
+
+        function checkOverlap() {
+          const med = state.medicines.find(m => m.id === medSel.value);
+          const ward = wardSel.value;
+          const sDate = startInp.value;
+          const eDate = endInp.value;
+          const hit = (sDate && eDate && eDate >= sDate) ? state.allocations.find(a =>
+            a.session === state.activeSession &&
+            a.ward === ward &&
+            a.generic.toLowerCase() === med.generic.toLowerCase() &&
+            a.status !== 'Expired' &&
+            a.status !== 'Cancelled' &&
+            sDate <= a.endDate &&
+            eDate >= a.startDate
+          ) : null;
+          if (hit) {
+            warnBox.classList.remove('hidden');
+            warnText.textContent = `${hit.generic} is already allocated in ${hit.ward} to ${hit.companyName} (${hit.brand} ${hit.strength}) from ${hit.startDate} to ${hit.endDate}.`;
+            lucide.createIcons();
+            return true;
+          } else {
+            warnBox.classList.add('hidden');
+            ackCheck.checked = false;
+            return false;
+          }
+        }
+
+        deptSel.addEventListener('change', () => {
+          const d = DEPARTMENTS.find(x => x.name === deptSel.value);
+          wardSel.innerHTML = d.wards.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join('');
+          checkOverlap();
+        });
+        [wardSel, medSel, startInp, endInp].forEach(el => el.addEventListener('change', checkOverlap));
+        checkOverlap();
+
+        document.getElementById('newAllocForm').addEventListener('submit', e => {
+          e.preventDefault();
+          if (endInp.value < startInp.value) {
+            showToast('End Date cannot be earlier than Start Date.', 'error');
+            return;
+          }
+          const hasOverlap = checkOverlap();
+          if (hasOverlap && !ackCheck.checked) {
+            showToast('Please tick the Overlap Acknowledgement box to save.', 'warn');
+            return;
+          }
+          const med = state.medicines.find(m => m.id === medSel.value);
+          state.allocations.unshift({
+            id: 'alloc-' + Date.now(),
+            session: state.activeSession,
+            hospital: 'SMCH',
+            department: deptSel.value,
+            ward: wardSel.value,
+            generic: med.generic,
+            companyId: med.companyId,
+            companyName: med.companyName,
+            brand: med.brand,
+            strength: med.strength,
+            dosageForm: med.dosageForm,
+            startDate: startInp.value,
+            endDate: endInp.value,
+            status: 'Active',
+            overlapAck: hasOverlap,
+          });
+          addAudit('CREATE_ALLOCATION', `${med.brand} → ${wardSel.value}`, `${med.generic} ${med.strength} (${med.companyName})${hasOverlap ? ' [Overlap Acknowledged]' : ''}`);
+          closeModal();
+          showToast(hasOverlap ? 'Allocation saved with overlap acknowledgement' : 'Allocation saved');
+          renderAll();
+        });
+      });
+    }
+
+    // 5. AGREEMENTS & 4-LEVEL APPROVAL WORKFLOW
+    function renderAgreements(main) {
+      const s = state.activeSession;
+      const list = state.agreements.filter(a => a.session === s && (state.filters.agStatus === 'ALL' || a.status === state.filters.agStatus));
+
+      main.innerHTML = `
+        <div class="fade-in space-y-4">
+          <div class="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 text-xs text-indigo-900">
+            <div class="font-bold flex items-center gap-1.5"><i data-lucide="shield-check" class="h-4 w-4 text-indigo-700"></i> Mandatory 4-Level Approval Pipeline</div>
+            <p class="mt-1 text-indigo-800">President → General Secretary → Fund In-charge → Treasurer → <strong>Active</strong>. If any single approver rejects, the agreement becomes <strong>Returned for Revision</strong> and after resubmission all 4 must approve again. Agreements &amp; Medicine Allocations are separate records with Many-to-Many Support Activities.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <select id="agStatusFilter" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700">
+              <option value="ALL">All Statuses</option>
+              <option value="Proposed">Proposed</option>
+              <option value="Negotiating">Negotiating</option>
+              <option value="Returned for Revision">Returned for Revision</option>
+              <option value="Active">Active</option>
+              <option value="Expired">Expired</option>
+            </select>
+            <button id="newAgrBtn" class="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-700">
+              <i data-lucide="plus" class="h-4 w-4"></i> New Agreement
+            </button>
+          </div>
+
+          <div class="space-y-4">
+            ${list.map(ag => {
+              const linkedAllocs = state.allocations.filter(al => ag.allocationIds.includes(al.id));
+              return `
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+                  <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-sm font-extrabold text-slate-900">${esc(ag.title)}</h3>
+                        ${statusBadge(ag.status)}
+                      </div>
+                      <div class="mt-1 text-xs text-slate-500">Company: <strong class="text-slate-700">${esc(ag.companyName)}</strong> • Term: ${esc(ag.startDate)} → ${esc(ag.endDate)}</div>
+                    </div>
+                    ${ag.status === 'Returned for Revision' && !isReadOnly() ? `
+                      <button data-resubmit-ag="${ag.id}" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">Resubmit for Re-approval</button>
+                    ` : ''}
+                  </div>
+
+                  <!-- Many-to-Many Tags -->
+                  <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    <div class="rounded-xl bg-slate-50 p-3">
+                      <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-1.5">Linked Medicine Allocations (Separate Records)</div>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${linkedAllocs.map(al => `<span class="rounded-lg border border-teal-200 bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-800">${esc(al.department)}: ${esc(al.brand)} ${esc(al.strength)}</span>`).join('')}
+                        ${linkedAllocs.length === 0 ? '<span class="text-[11px] text-slate-400">No allocations linked yet.</span>' : ''}
+                      </div>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 p-3">
+                      <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-1.5">Support Activities (Many-to-Many)</div>
+                      <div class="flex flex-wrap gap-1.5">
+                        ${ag.supportActivities.map(act => `<span class="rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-800">${esc(act)}</span>`).join('')}
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 4-Level Approval Pipeline -->
+                  <div>
+                    <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-2">Approval Chain (Switch Active Role in top bar to test approvals)</div>
+                    <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                      ${APPROVAL_STAGES.map((st, idx) => {
+                        const ap = ag.approvals[st.key] || { decision: 'Pending', by: '', at: '', comment: '' };
+                        const prevAllApproved = APPROVAL_STAGES.slice(0, idx).every(prev => ag.approvals[prev.key]?.decision === 'Approved');
+                        const canAct = !isReadOnly() &&
+                          ag.status !== 'Active' &&
+                          ag.status !== 'Expired' &&
+                          ag.status !== 'Returned for Revision' &&
+                          ap.decision === 'Pending' &&
+                          prevAllApproved &&
+                          (state.activeRole === st.key || state.activeRole === 'Super Admin');
+                        const waitingPrev = !prevAllApproved && ap.decision === 'Pending' && !['Active', 'Expired', 'Returned for Revision'].includes(ag.status);
+                        const bg = ap.decision === 'Approved' ? 'border-emerald-200 bg-emerald-50/60' : ap.decision === 'Rejected' ? 'border-rose-200 bg-rose-50/60' : 'border-slate-200 bg-slate-50';
+                        return `
+                          <div class="rounded-xl border p-3 ${bg}">
+                            <div class="flex items-center justify-between gap-1">
+                              <span class="text-[10px] font-bold uppercase text-slate-500">${esc(st.step)}</span>
+                              <span class="text-[10px] font-bold ${ap.decision === 'Approved' ? 'text-emerald-700' : ap.decision === 'Rejected' ? 'text-rose-700' : 'text-amber-600'}">${esc(ap.decision)}</span>
+                            </div>
+                            <div class="mt-0.5 text-xs font-bold text-slate-900">${esc(st.label)}</div>
+                            ${ap.at ? `<div class="mt-1 text-[10px] text-slate-500">${esc(ap.at)} • ${esc(ap.by)}</div>` : ''}
+                            ${ap.comment ? `<div class="mt-1 text-[10px] italic text-slate-600">"${esc(ap.comment)}"</div>` : ''}
+                            ${canAct ? `
+                              <div class="mt-2.5 flex gap-1.5">
+                                <button data-approve-ag="${ag.id}" data-stage="${st.key}" class="flex-1 rounded-lg bg-emerald-600 py-1 text-[10px] font-bold text-white hover:bg-emerald-700">Approve</button>
+                                <button data-reject-ag="${ag.id}" data-stage="${st.key}" class="flex-1 rounded-lg bg-rose-600 py-1 text-[10px] font-bold text-white hover:bg-rose-700">Reject</button>
+                              </div>
+                            ` : waitingPrev ? `<div class="mt-2 text-[10px] font-medium text-slate-400">Waiting for prior approval</div>` : ''}
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+
+                  ${ag.revisionHistory.length ? `
+                    <div class="rounded-xl border border-rose-100 bg-rose-50/40 p-3 text-[11px] text-rose-800">
+                      <div class="font-bold mb-1">Revision History</div>
+                      ${ag.revisionHistory.map(rh => `<div>• ${esc(rh)}</div>`).join('')}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('agStatusFilter').addEventListener('change', e => {
+        state.filters.agStatus = e.target.value;
+        renderAll();
+      });
+
+      main.querySelectorAll('[data-approve-ag]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!requireWritable()) return;
+          const ag = state.agreements.find(x => x.id === btn.getAttribute('data-approve-ag'));
+          const stage = btn.getAttribute('data-stage');
+          ag.approvals[stage] = {
+            decision: 'Approved',
+            by: state.activeRole,
+            at: nowStamp(),
+            comment: `Approved via ${state.activeRole} session`,
+          };
+          const allApproved = APPROVAL_STAGES.every(st => ag.approvals[st.key]?.decision === 'Approved');
+          ag.status = allApproved ? 'Active' : 'Negotiating';
+          addAudit('APPROVE_AGREEMENT', ag.title, `${stage} approved. Status → ${ag.status}`);
+          showToast(allApproved ? 'All 4 approvals complete! Agreement is now ACTIVE.' : `${stage} approval recorded.`);
+          renderAll();
+        });
+      });
+
+      main.querySelectorAll('[data-reject-ag]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!requireWritable()) return;
+          const agId = btn.getAttribute('data-reject-ag');
+          const stage = btn.getAttribute('data-stage');
+          const ag = state.agreements.find(x => x.id === agId);
+          openModal(`Return for Revision — ${stage}`, `
+            <form id="rejectForm" class="space-y-3">
+              <p class="text-xs text-slate-600">Rejecting does <strong>not</strong> cancel the agreement. It changes status to <strong>Returned for Revision</strong> and after resubmission all 4 approvers must approve again.</p>
+              <div>
+                <label class="text-xs font-semibold text-slate-700">Revision Comments</label>
+                <textarea required name="comment" rows="3" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="State required changes..."></textarea>
+              </div>
+              <button type="submit" class="w-full rounded-xl bg-rose-600 py-2.5 text-xs font-bold text-white hover:bg-rose-700">Return for Revision</button>
+            </form>
+          `);
+          document.getElementById('rejectForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const comment = new FormData(e.target).get('comment').trim();
+            ag.status = 'Returned for Revision';
+            ag.approvals[stage] = { decision: 'Rejected', by: state.activeRole, at: nowStamp(), comment };
+            ag.revisionHistory.unshift(`${nowStamp()} — Returned by ${stage} (${state.activeRole}): "${comment}"`);
+            addAudit('RETURN_FOR_REVISION', ag.title, `Rejected by ${stage}: ${comment}`);
+            closeModal();
+            showToast('Agreement returned for revision', 'warn');
+            renderAll();
+          });
+        });
+      });
+
+      main.querySelectorAll('[data-resubmit-ag]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!requireWritable()) return;
+          const ag = state.agreements.find(x => x.id === btn.getAttribute('data-resubmit-ag'));
+          ag.status = 'Proposed';
+          APPROVAL_STAGES.forEach(st => {
+            ag.approvals[st.key] = { decision: 'Pending', by: '', at: '', comment: '' };
+          });
+          ag.revisionHistory.unshift(`${nowStamp()} — Resubmitted by ${state.activeRole}. All 4 approvals reset to Pending.`);
+          addAudit('RESUBMIT_AGREEMENT', ag.title, 'Reset all 4 approval levels to Pending');
+          showToast('Resubmitted — all 4 approvals required again.');
+          renderAll();
+        });
+      });
+
+      document.getElementById('newAgrBtn').addEventListener('click', () => {
+        if (!requireWritable()) return;
+        const sessionAllocs = state.allocations.filter(a => a.session === state.activeSession);
+        openModal('Create New Agreement', `
+          <form id="newAgrForm" class="space-y-3">
+            <div><label class="text-xs font-semibold text-slate-700">Agreement Title</label><input required name="title" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="e.g., Orthopaedics CME & Supply Pact" /></div>
+            <div><label class="text-xs font-semibold text-slate-700">Pharmaceutical Company</label>
+              <select name="companyId" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">
+                ${state.companies.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold text-slate-700">Start Date</label><input required type="date" name="startDate" value="2027-01-01" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div><label class="text-xs font-semibold text-slate-700">End Date</label><input required type="date" name="endDate" value="2027-12-31" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-700">Link Support Activities (Many-to-Many)</label>
+              <div class="mt-1.5 grid grid-cols-2 gap-1.5 max-h-32 overflow-y-auto rounded-lg border border-slate-200 p-2">
+                ${SUPPORT_ACTIVITY_TYPES.map(act => `<label class="flex items-center gap-1.5 text-[11px]"><input type="checkbox" name="activities" value="${esc(act)}" class="rounded text-teal-600" /> ${esc(act)}</label>`).join('')}
+              </div>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-700">Link Medicine Allocations (Optional)</label>
+              <div class="mt-1.5 space-y-1 max-h-28 overflow-y-auto rounded-lg border border-slate-200 p-2">
+                ${sessionAllocs.map(al => `<label class="flex items-center gap-1.5 text-[11px]"><input type="checkbox" name="allocIds" value="${al.id}" class="rounded text-teal-600" /> ${esc(al.department)}: ${esc(al.brand)} ${esc(al.strength)} (${esc(al.companyName)})</label>`).join('')}
+              </div>
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-teal-600 py-2.5 text-xs font-bold text-white hover:bg-teal-700">Create Agreement (Proposed)</button>
+          </form>
+        `);
+        document.getElementById('newAgrForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          if (fd.get('endDate') < fd.get('startDate')) {
+            showToast('Agreement End Date cannot be earlier than Start Date.', 'error');
+            return;
+          }
+          const comp = state.companies.find(c => c.id === fd.get('companyId'));
+          const activities = fd.getAll('activities');
+          const allocIds = fd.getAll('allocIds');
+          state.agreements.unshift({
+            id: 'agr-' + Date.now(),
+            session: state.activeSession,
+            title: fd.get('title').trim(),
+            companyId: comp.id,
+            companyName: comp.shortName,
+            startDate: fd.get('startDate'),
+            endDate: fd.get('endDate'),
+            status: 'Proposed',
+            allocationIds: allocIds,
+            supportActivities: activities.length ? activities : ['Corporate Assistance'],
+            approvals: {
+              'President': { decision: 'Pending', by: '', at: '', comment: '' },
+              'General Secretary': { decision: 'Pending', by: '', at: '', comment: '' },
+              'Fund In-charge': { decision: 'Pending', by: '', at: '', comment: '' },
+              'Treasurer': { decision: 'Pending', by: '', at: '', comment: '' },
+            },
+            revisionHistory: [],
+          });
+          addAudit('CREATE_AGREEMENT', fd.get('title'), `Created Proposed agreement with ${comp.shortName}`);
+          closeModal();
+          showToast('Agreement created in Proposed status');
+          renderAll();
+        });
+      });
+    }
+
+    // 6. COMPANY COMMUNICATION & FOLLOW-UP
+    function renderCommunications(main) {
+      const s = state.activeSession;
+      const list = state.communications.filter(c => c.session === s && (state.filters.commCompany === 'ALL' || c.companyId === state.filters.commCompany));
+
+      main.innerHTML = `
+        <div class="fade-in space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <select id="commCompFilter" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700">
+              <option value="ALL">All Companies</option>
+              ${state.companies.map(c => `<option value="${c.id}" ${state.filters.commCompany === c.id ? 'selected' : ''}>${esc(c.shortName)}</option>`).join('')}
+            </select>
+            <button id="newCommBtn" class="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-700">
+              <i data-lucide="plus" class="h-4 w-4"></i> Log Communication
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            ${list.map(c => `
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="rounded-lg bg-slate-900 px-2.5 py-0.5 text-[10px] font-bold text-white">${esc(c.type)}</span>
+                    <span class="text-sm font-bold text-slate-900">${esc(c.companyName)}</span>
+                    <span class="text-xs text-slate-500">• ${esc(c.date)}</span>
+                  </div>
+                  ${statusBadge(c.status)}
+                </div>
+                <p class="mt-2 text-xs text-slate-700">${esc(c.details)}</p>
+                <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3 text-[11px]">
+                  <div class="rounded-lg bg-teal-50 p-2"><span class="font-bold text-teal-800">Company Commit:</span> ${esc(c.companyCommit)}</div>
+                  <div class="rounded-lg bg-blue-50 p-2"><span class="font-bold text-blue-800">IDA Commit:</span> ${esc(c.idaCommit)}</div>
+                  <div class="rounded-lg bg-slate-50 p-2"><span class="font-bold text-slate-700">Rep:</span> ${esc(c.rep)} • <span class="font-bold text-amber-700">Follow-up:</span> ${esc(c.followUpDate)}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('commCompFilter').addEventListener('change', e => {
+        state.filters.commCompany = e.target.value;
+        renderAll();
+      });
+      document.getElementById('newCommBtn').addEventListener('click', () => {
+        if (!requireWritable()) return;
+        openModal('Log Company Communication', `
+          <form id="newCommForm" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold text-slate-700">Company</label>
+                <select name="companyId" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">
+                  ${state.companies.map(c => `<option value="${c.id}">${esc(c.shortName)}</option>`).join('')}
+                </select>
+              </div>
+              <div><label class="text-xs font-semibold text-slate-700">Type</label>
+                <select name="type" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">
+                  <option>Phone Call</option><option>Physical Meeting</option><option>Message</option><option>Official Visit</option><option>Email</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold text-slate-700">Representative</label><input required name="rep" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div><label class="text-xs font-semibold text-slate-700">Follow-up Date</label><input required type="date" name="followUpDate" value="2027-01-10" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+            </div>
+            <div><label class="text-xs font-semibold text-slate-700">Discussion Details</label><textarea required name="details" rows="2" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"></textarea></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold text-slate-700">Company Commitment</label><input name="companyCommit" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div><label class="text-xs font-semibold text-slate-700">IDA Commitment</label><input name="idaCommit" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-teal-600 py-2.5 text-xs font-bold text-white hover:bg-teal-700">Save Interaction Log</button>
+          </form>
+        `);
+        document.getElementById('newCommForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const comp = state.companies.find(c => c.id === fd.get('companyId'));
+          state.communications.unshift({
+            id: 'comm-' + Date.now(),
+            session: state.activeSession,
+            date: '2026-12-27',
+            companyId: comp.id,
+            companyName: comp.shortName,
+            rep: fd.get('rep').trim(),
+            type: fd.get('type'),
+            details: fd.get('details').trim(),
+            companyCommit: fd.get('companyCommit').trim() || '—',
+            idaCommit: fd.get('idaCommit').trim() || '—',
+            followUpDate: fd.get('followUpDate'),
+            status: 'Pending Follow-up',
+          });
+          addAudit('LOG_COMMUNICATION', comp.shortName, `Logged ${fd.get('type')} with ${fd.get('rep')}`);
+          closeModal();
+          showToast('Communication logged');
+          renderAll();
+        });
+      });
+    }
+
+    // 7. FINANCE & SPONSORSHIP MANAGEMENT
+    function renderFinance(main) {
+      const fin = getFinanceTotals(state.activeSession);
+      main.innerHTML = `
+        <div class="fade-in space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs text-slate-500">Track promised commitments, partial instalments &amp; outstanding dues per company.</p>
+            <button id="newFinBtn" class="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-700">
+              <i data-lucide="plus" class="h-4 w-4"></i> Add Commitment
+            </button>
+          </div>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div class="text-[11px] font-bold uppercase text-slate-500">Total Promised</div>
+              <div class="mt-1 text-2xl font-extrabold text-slate-900">${fmtBDT(fin.promised)}</div>
+            </div>
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 shadow-sm">
+              <div class="text-[11px] font-bold uppercase text-emerald-700">Total Received</div>
+              <div class="mt-1 text-2xl font-extrabold text-emerald-800">${fmtBDT(fin.received)}</div>
+            </div>
+            <div class="rounded-2xl border border-rose-200 bg-rose-50/60 p-4 shadow-sm">
+              <div class="text-[11px] font-bold uppercase text-rose-700">Total Due</div>
+              <div class="mt-1 text-2xl font-extrabold text-rose-800">${fmtBDT(fin.due)}</div>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            ${fin.list.map(f => {
+              const rec = f.payments.reduce((a, p) => a + p.amount, 0);
+              const due = Math.max(0, f.promised - rec);
+              const pct = f.promised > 0 ? Math.min(100, Math.round((rec / f.promised) * 100)) : 0;
+              return `
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+                  <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div class="text-sm font-extrabold text-slate-900">${esc(f.companyName)} — ${esc(f.purpose)}</div>
+                      <div class="mt-0.5 text-xs text-slate-500">Promised: <strong>${fmtBDT(f.promised)}</strong> • Received: <strong class="text-emerald-700">${fmtBDT(rec)}</strong> • Due: <strong class="text-rose-700">${fmtBDT(due)}</strong></div>
+                    </div>
+                    ${due > 0 && !isReadOnly() ? `
+                      <button data-pay-fin="${f.id}" class="inline-flex items-center gap-1 rounded-xl bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-700">
+                        <i data-lucide="banknote" class="h-3.5 w-3.5"></i> Record Partial Payment
+                      </button>
+                    ` : due === 0 ? '<span class="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-bold text-emerald-800">Fully Paid</span>' : ''}
+                  </div>
+                  <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div class="h-full rounded-full bg-teal-600 transition-all" style="width:${pct}%"></div>
+                  </div>
+                  ${f.payments.length ? `
+                    <div class="overflow-x-auto rounded-xl border border-slate-100">
+                      <table class="w-full text-left text-[11px]">
+                        <thead class="bg-slate-50 text-slate-500 uppercase">
+                          <tr><th class="px-3 py-2">Date</th><th class="px-3 py-2">Amount</th><th class="px-3 py-2">Method</th><th class="px-3 py-2">Reference / TRX</th><th class="px-3 py-2">Note</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                          ${f.payments.map(p => `
+                            <tr>
+                              <td class="px-3 py-2">${esc(p.date)}</td>
+                              <td class="px-3 py-2 font-bold text-emerald-700">${fmtBDT(p.amount)}</td>
+                              <td class="px-3 py-2">${esc(p.method)}</td>
+                              <td class="px-3 py-2 font-mono text-[10px]">${esc(p.ref)}</td>
+                              <td class="px-3 py-2 text-slate-500">${esc(p.note)}</td>
+                            </tr>
+                          `).join('')}
+                        </tbody>
+                      </table>
+                    </div>
+                  ` : '<p class="text-[11px] text-slate-400">No payments received yet against this commitment.</p>'}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('newFinBtn').addEventListener('click', () => {
+        if (!requireWritable()) return;
+        openModal('Add Sponsorship Commitment', `
+          <form id="newFinForm" class="space-y-3">
+            <div><label class="text-xs font-semibold text-slate-700">Pharmaceutical Company</label>
+              <select name="companyId" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">
+                ${state.companies.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div><label class="text-xs font-semibold text-slate-700">Purpose / Event</label><input required name="purpose" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="e.g., Surgery Annual Seminar Support" /></div>
+            <div><label class="text-xs font-semibold text-slate-700">Promised Amount (৳)</label><input required type="number" min="1" name="promised" value="25000" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+            <button type="submit" class="w-full rounded-xl bg-teal-600 py-2.5 text-xs font-bold text-white hover:bg-teal-700">Save Commitment</button>
+          </form>
+        `);
+        document.getElementById('newFinForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const comp = state.companies.find(c => c.id === fd.get('companyId'));
+          const promised = Number(fd.get('promised'));
+          state.finance.unshift({
+            id: 'fin-' + Date.now(),
+            session: state.activeSession,
+            companyId: comp.id,
+            companyName: comp.shortName,
+            agreementId: '',
+            purpose: fd.get('purpose').trim(),
+            promised,
+            payments: [],
+          });
+          addAudit('CREATE_COMMITMENT', comp.shortName, `Promised ${fmtBDT(promised)} — ${fd.get('purpose')}`);
+          closeModal();
+          showToast(`Commitment of ${fmtBDT(promised)} added`);
+          renderAll();
+        });
+      });
+
+      main.querySelectorAll('[data-pay-fin]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const finRec = state.finance.find(x => x.id === btn.getAttribute('data-pay-fin'));
+          const rec = finRec.payments.reduce((a, p) => a + p.amount, 0);
+          const maxDue = Math.max(0, finRec.promised - rec);
+          openModal(`Record Partial Payment — ${finRec.companyName}`, `
+            <form id="payForm" class="space-y-3">
+              <div class="rounded-lg bg-slate-50 p-2.5 text-xs text-slate-700">Outstanding Due: <strong class="text-rose-700">${fmtBDT(maxDue)}</strong></div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="text-xs font-semibold text-slate-700">Amount (৳)</label><input required type="number" min="1" max="${maxDue}" name="amount" value="${Math.min(10000, maxDue)}" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+                <div><label class="text-xs font-semibold text-slate-700">Payment Date</label><input required type="date" name="date" value="2026-12-27" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="text-xs font-semibold text-slate-700">Method</label>
+                  <select name="method" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">
+                    <option>Bank Transfer</option><option>Cheque</option><option>Cash</option><option>MFS (bKash/Nagad)</option>
+                  </select>
+                </div>
+                <div><label class="text-xs font-semibold text-slate-700">Transaction ID / Ref</label><input required name="ref" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="e.g., TRX-99812" /></div>
+              </div>
+              <div><label class="text-xs font-semibold text-slate-700">Receipt Note</label><input name="note" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="Optional supporting doc ref" /></div>
+              <button type="submit" class="w-full rounded-xl bg-teal-600 py-2.5 text-xs font-bold text-white hover:bg-teal-700">Save Payment Receipt</button>
+            </form>
+          `);
+          document.getElementById('payForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const amt = Number(fd.get('amount'));
+            finRec.payments.push({
+              id: 'pay-' + Date.now(),
+              date: fd.get('date'),
+              amount: amt,
+              method: fd.get('method'),
+              ref: fd.get('ref').trim(),
+              note: fd.get('note').trim() || 'Recorded via MEDNEXUS 360°',
+            });
+            addAudit('RECORD_PAYMENT', finRec.companyName, `Received ${fmtBDT(amt)} (${fd.get('method')}, ${fd.get('ref')})`);
+            closeModal();
+            showToast(`Payment of ${fmtBDT(amt)} recorded`);
+            renderAll();
+          });
+        });
+      });
+    }
+
+    // 8. INVENTORY & STOCK MANAGEMENT
+    function renderInventory(main) {
+      const list = state.inventory.filter(i => i.session === state.activeSession);
+      main.innerHTML = `
+        <div class="fade-in space-y-4">
+          <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-900">
+            <div class="font-bold flex items-center gap-1.5"><i data-lucide="package-check" class="h-4 w-4 text-amber-700"></i> Strict Inventory Rule &amp; Unit Conversion</div>
+            <p class="mt-1 text-amber-800">Medicine Allocation alone <strong>never</strong> creates stock. Stock In happens only upon physical receipt by IDA Admin Team with Hospital Pharmacy support. Unit conversion applies automatically (e.g., <strong>1 Box = 10 Strips × 10 Pieces = 100 Pieces</strong>).</p>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button id="stockInBtn" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700">
+              <i data-lucide="arrow-down-left" class="h-4 w-4"></i> Stock In (Physical Receipt)
+            </button>
+            <button id="stockOutBtn" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-900">
+              <i data-lucide="arrow-up-right" class="h-4 w-4"></i> Stock Out / Ward Issue
+            </button>
+            <button id="stockAdjustBtn" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+              <i data-lucide="rotate-ccw" class="h-4 w-4"></i> Stock Return / Adjust
+            </button>
+          </div>
+
+          <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                  <tr>
+                    <th class="px-4 py-3">Brand / Generic</th>
+                    <th class="px-4 py-3">Company</th>
+                    <th class="px-4 py-3">Batch No.</th>
+                    <th class="px-4 py-3">Expiry</th>
+                    <th class="px-4 py-3">Ward / Location</th>
+                    <th class="px-4 py-3">Balance</th>
+                    <th class="px-4 py-3">Alert</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${list.map(i => {
+                    const isLow = i.qty <= i.lowThreshold;
+                    const isNear = daysUntil(i.expiry) <= 45;
+                    return `
+                      <tr class="hover:bg-slate-50/80">
+                        <td class="px-4 py-3">
+                          <div class="font-bold text-slate-900">${esc(i.brand)} ${esc(i.strength)}</div>
+                          <div class="text-[11px] text-slate-500">${esc(i.generic)} • ${esc(i.type)}</div>
+                        </td>
+                        <td class="px-4 py-3">${esc(i.companyName)}</td>
+                        <td class="px-4 py-3 font-mono text-[11px]">${esc(i.batch)}</td>
+                        <td class="px-4 py-3 ${isNear ? 'font-bold text-rose-700' : 'text-slate-700'}">${esc(i.expiry)}</td>
+                        <td class="px-4 py-3 text-slate-600">${esc(i.wardAllocated)}</td>
+                        <td class="px-4 py-3 font-extrabold text-slate-900">${i.qty} ${esc(i.baseUnit)}</td>
+                        <td class="px-4 py-3 space-x-1">
+                          ${isLow ? '<span class="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">Low Stock</span>' : ''}
+                          ${isNear ? '<span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-700">Near Expiry</span>' : ''}
+                          ${!isLow && !isNear ? '<span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">OK</span>' : ''}
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Stock Ledger -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <h3 class="text-xs font-bold uppercase tracking-wide text-slate-500 mb-3">Stock Ledger History</h3>
+            <div class="space-y-1.5 text-xs">
+              ${state.stockLedger.map(l => `
+                <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2">
+                  <div><span class="font-bold ${l.action === 'Stock In' ? 'text-emerald-700' : 'text-slate-800'}">${esc(l.action)}</span> • ${esc(l.brand)} (${esc(l.batch)}) → ${esc(l.target)}</div>
+                  <div class="font-mono text-[11px] font-bold text-slate-700">${esc(l.qty)} <span class="text-slate-400 font-normal">| ${esc(l.date)}</span></div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('stockInBtn').addEventListener('click', () => {
+        if (!requireWritable()) return;
+        openModal('Stock In — Physical Receipt with Unit Conversion', `
+          <form id="stockInForm" class="space-y-3">
+            <div><label class="text-xs font-semibold text-slate-700">Medicine Item</label>
+              <select id="siInv" name="invId" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">
+                ${state.inventory.filter(i => i.session === state.activeSession).map(i => `<option value="${i.id}">${esc(i.brand)} ${esc(i.strength)} (${esc(i.type)} — ${esc(i.batch)})</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold text-slate-700">Quantity Received</label><input id="siQty" required type="number" min="1" value="2" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div><label class="text-xs font-semibold text-slate-700">Unit</label>
+                <select id="siUnit" name="unit" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"></select>
+              </div>
+            </div>
+            <div id="siPreview" class="rounded-lg bg-teal-50 p-2.5 text-xs font-semibold text-teal-800"></div>
+            <button type="submit" class="w-full rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-700">Confirm Physical Stock In</button>
+          </form>
+        `);
+
+        const invSel = document.getElementById('siInv');
+        const qtyInp = document.getElementById('siQty');
+        const unitSel = document.getElementById('siUnit');
+        const prev = document.getElementById('siPreview');
+
+        function syncUnits() {
+          const item = state.inventory.find(x => x.id === invSel.value);
+          const conv = UNIT_CONVERSIONS[item.type] || UNIT_CONVERSIONS.Injection;
+          unitSel.innerHTML = Object.keys(conv.factors).map(u => `<option value="${u}">${u}</option>`).join('');
+          updatePreview();
+        }
+        function updatePreview() {
+          const item = state.inventory.find(x => x.id === invSel.value);
+          const conv = UNIT_CONVERSIONS[item.type] || UNIT_CONVERSIONS.Injection;
+          const totalBase = Number(qtyInp.value || 0) * (conv.factors[unitSel.value] || 1);
+          prev.textContent = `Converted Base Stock: +${totalBase} ${conv.base} (${conv.note})`;
+        }
+        invSel.addEventListener('change', syncUnits);
+        qtyInp.addEventListener('input', updatePreview);
+        unitSel.addEventListener('change', updatePreview);
+        syncUnits();
+
+        document.getElementById('stockInForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const item = state.inventory.find(x => x.id === invSel.value);
+          const conv = UNIT_CONVERSIONS[item.type] || UNIT_CONVERSIONS.Injection;
+          const addQty = Number(qtyInp.value) * (conv.factors[unitSel.value] || 1);
+          item.qty += addQty;
+          state.stockLedger.unshift({
+            id: 'led-' + Date.now(),
+            date: '2026-12-27',
+            action: 'Stock In',
+            brand: `${item.brand} ${item.strength}`,
+            batch: item.batch,
+            qty: `+${addQty} ${item.baseUnit}`,
+            target: `Central Store (${qtyInp.value} ${unitSel.value})`,
+            by: state.activeRole,
+          });
+          addAudit('STOCK_IN', `${item.brand} (${item.batch})`, `Added +${addQty} ${item.baseUnit} on physical receipt`);
+          closeModal();
+          showToast(`Added +${addQty} ${item.baseUnit} to stock`);
+          renderAll();
+        });
+      });
+
+      document.getElementById('stockOutBtn').addEventListener('click', () => {
+        if (!requireWritable()) return;
+        openModal('Stock Out — Ward Distribution', `
+          <form id="stockOutForm" class="space-y-3">
+            <div><label class="text-xs font-semibold text-slate-700">Medicine Item</label>
+              <select id="soInv" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">
+                ${state.inventory.filter(i => i.session === state.activeSession).map(i => `<option value="${i.id}">${esc(i.brand)} ${esc(i.strength)} — Avail: ${i.qty} ${esc(i.baseUnit)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold text-slate-700">Issue Quantity (Base Unit)</label><input id="soQty" required type="number" min="1" value="10" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div><label class="text-xs font-semibold text-slate-700">Target Ward</label>
+                <select id="soWard" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">
+                  ${DEPARTMENTS.flatMap(d => d.wards).map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-slate-900 py-2.5 text-xs font-bold text-white hover:bg-slate-800">Issue to Ward</button>
+          </form>
+        `);
+        document.getElementById('stockOutForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const item = state.inventory.find(x => x.id === document.getElementById('soInv').value);
+          const qty = Number(document.getElementById('soQty').value);
+          const ward = document.getElementById('soWard').value;
+          if (qty > item.qty) {
+            showToast(`Insufficient stock! Available: ${item.qty} ${item.baseUnit}`, 'error');
+            return;
+          }
+          item.qty -= qty;
+          state.stockLedger.unshift({
+            id: 'led-' + Date.now(),
+            date: '2026-12-27',
+            action: 'Stock Out',
+            brand: `${item.brand} ${item.strength}`,
+            batch: item.batch,
+            qty: `-${qty} ${item.baseUnit}`,
+            target: ward,
+            by: state.activeRole,
+          });
+          addAudit('STOCK_OUT', `${item.brand} (${item.batch})`, `Issued -${qty} ${item.baseUnit} to ${ward}`);
+          closeModal();
+          showToast(`Issued ${qty} ${item.baseUnit} to ${ward}`);
+          renderAll();
+        });
+      });
+
+      document.getElementById('stockAdjustBtn').addEventListener('click', () => {
+        if (!requireWritable()) return;
+        openModal('Stock Return / Adjustment', `
+          <form id="stockAdjForm" class="space-y-3">
+            <div><label class="text-xs font-semibold text-slate-700">Action Type</label>
+              <select id="saType" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">
+                <option value="Stock Return">Stock Return (Add back from Ward)</option>
+                <option value="Stock Adjustment (+)">Stock Adjustment (+)</option>
+                <option value="Stock Adjustment (-)">Stock Adjustment (- Damage/Audit)</option>
+              </select>
+            </div>
+            <div><label class="text-xs font-semibold text-slate-700">Medicine Item</label>
+              <select id="saInv" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs">
+                ${state.inventory.filter(i => i.session === state.activeSession).map(i => `<option value="${i.id}">${esc(i.brand)} ${esc(i.strength)} — Avail: ${i.qty} ${esc(i.baseUnit)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold text-slate-700">Quantity (Base Unit)</label><input id="saQty" required type="number" min="1" value="5" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" /></div>
+              <div><label class="text-xs font-semibold text-slate-700">Reason / Source</label><input id="saReason" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="e.g., Unused ward return" /></div>
+            </div>
+            <button type="submit" class="w-full rounded-xl bg-teal-600 py-2.5 text-xs font-bold text-white hover:bg-teal-700">Apply Stock Update</button>
+          </form>
+        `);
+        document.getElementById('stockAdjForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const type = document.getElementById('saType').value;
+          const item = state.inventory.find(x => x.id === document.getElementById('saInv').value);
+          const qty = Math.floor(Number(document.getElementById('saQty').value));
+          const reason = document.getElementById('saReason').value.trim();
+          const isSubtract = type.includes('(-)');
+          if (!qty || qty <= 0) {
+            showToast('Quantity must be greater than zero.', 'error');
+            return;
+          }
+          if (isSubtract && qty > item.qty) {
+            showToast(`Cannot deduct ${qty}; only ${item.qty} ${item.baseUnit} available.`, 'error');
+            return;
+          }
+          const prevQty = item.qty;
+          item.qty = isSubtract ? item.qty - qty : item.qty + qty;
+          const signedQty = isSubtract ? `-${qty}` : `+${qty}`;
+          state.stockLedger.unshift({
+            id: 'led-' + Date.now(),
+            date: '2026-12-27',
+            action: type,
+            brand: `${item.brand} ${item.strength}`,
+            batch: item.batch,
+            qty: `${signedQty} ${item.baseUnit}`,
+            target: reason,
+            by: state.activeRole,
+          });
+          addAudit('STOCK_ADJUST', `${item.brand} (${item.batch})`, `${type}: ${prevQty} → ${item.qty} ${item.baseUnit} (${reason})`);
+          closeModal();
+          showToast(`${type} recorded (${signedQty} ${item.baseUnit})`);
+          renderAll();
+        });
+      });
+    }
+
+    // 9. CONFIGURABLE RBAC & IMMUTABLE AUDIT TRAIL
+    function renderRBAC(main) {
+      const modules = NAV_ITEMS.map(n => n.module);
+      const roles = Object.keys(state.rbac);
+
+      main.innerHTML = `
+        <div class="fade-in space-y-5">
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="mb-3">
+              <h2 class="text-sm font-bold text-slate-900">Configurable Role-Based Access Control (RBAC)</h2>
+              <p class="text-xs text-slate-500">Toggle module access dynamically for any role (not hardcoded). Try switching your Active Role in the top header bar to test live restrictions.</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-[11px]">
+                <thead class="border-b border-slate-200 bg-slate-50 text-slate-500 uppercase">
+                  <tr>
+                    <th class="px-3 py-2.5">Role</th>
+                    ${modules.map(m => `<th class="px-2 py-2.5 text-center">${esc(m)}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${roles.map(r => `
+                    <tr>
+                      <td class="px-3 py-2.5 font-bold text-slate-900 whitespace-nowrap">${esc(r)}</td>
+                      ${modules.map(m => {
+                        const checked = state.rbac[r][m];
+                        const locked = r === 'Super Admin';
+                        return `
+                          <td class="px-2 py-2.5 text-center">
+                            <input type="checkbox" data-rbac-role="${esc(r)}" data-rbac-mod="${esc(m)}" ${checked ? 'checked' : ''} ${locked ? 'disabled' : ''} class="h-4 w-4 rounded border-slate-300 text-teal-600 cursor-pointer disabled:opacity-50" />
+                          </td>
+                        `;
+                      }).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Immutable Audit Trail -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="mb-3 flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Immutable Audit Trail</h2>
+                <p class="text-xs text-slate-500">Historical records cannot be silently deleted — every creation, approval, payment &amp; stock move is logged.</p>
+              </div>
+              <span class="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600">${state.auditTrail.length} Events</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-slate-200 bg-slate-50 text-[10px] font-bold uppercase text-slate-500">
+                  <tr>
+                    <th class="px-3 py-2.5">Timestamp</th>
+                    <th class="px-3 py-2.5">Actor Role</th>
+                    <th class="px-3 py-2.5">Action</th>
+                    <th class="px-3 py-2.5">Target</th>
+                    <th class="px-3 py-2.5">Change Details</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${state.auditTrail.map(a => `
+                    <tr class="hover:bg-slate-50">
+                      <td class="px-3 py-2 font-mono text-[10px] text-slate-500 whitespace-nowrap">${esc(a.at)}</td>
+                      <td class="px-3 py-2 font-semibold text-slate-800 whitespace-nowrap">${esc(a.user)}</td>
+                      <td class="px-3 py-2"><span class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700">${esc(a.action)}</span></td>
+                      <td class="px-3 py-2 font-medium text-teal-800">${esc(a.target)}</td>
+                      <td class="px-3 py-2 text-slate-600">${esc(a.detail)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      main.querySelectorAll('[data-rbac-role]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          if (!requireWritable()) { chk.checked = !chk.checked; return; }
+          const r = chk.getAttribute('data-rbac-role');
+          const m = chk.getAttribute('data-rbac-mod');
+          state.rbac[r][m] = chk.checked;
+          addAudit('UPDATE_RBAC', `${r} → ${m}`, `Permission set to ${chk.checked ? 'GRANTED' : 'REVOKED'}`);
+          showToast(`${r} access to ${m}: ${chk.checked ? 'Enabled' : 'Disabled'}`);
+          renderAll();
+        });
+      });
+    }
+
+    // Event Wiring
+    document.getElementById('openSidebarBtn').addEventListener('click', () => toggleMobileSidebar(true));
+    document.getElementById('closeSidebarBtn').addEventListener('click', () => toggleMobileSidebar(false));
+    document.getElementById('mobileBackdrop').addEventListener('click', () => toggleMobileSidebar(false));
+    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+    document.getElementById('modalOverlay').addEventListener('click', e => {
+      if (e.target.id === 'modalOverlay') closeModal();
+    });
+
+    function syncSessionSelects(val) {
+      const ds = document.getElementById('sessionSelect');
+      const ms = document.getElementById('mobileSessionSelect');
+      if (ds) ds.value = val;
+      if (ms) ms.value = val;
+    }
+
+    document.getElementById('sessionSelect').addEventListener('change', e => {
+      state.activeSession = e.target.value;
+      syncSessionSelects(state.activeSession);
+      showToast(`Switched to session ${state.activeSession}`);
+      renderAll();
+    });
+
+    document.getElementById('mobileSessionSelect').addEventListener('change', e => {
+      state.activeSession = e.target.value;
+      syncSessionSelects(state.activeSession);
+      toggleMobileSidebar(false);
+      showToast(`Switched to session ${state.activeSession}`);
+      renderAll();
+    });
+
+    document.getElementById('returnActiveSessionBtn').addEventListener('click', () => {
+      state.activeSession = '2026-2027';
+      syncSessionSelects('2026-2027');
+      renderAll();
+    });
+
+    document.getElementById('roleSelect').addEventListener('change', e => {
+      state.activeRole = e.target.value;
+      showToast(`Active role switched to ${state.activeRole}`);
+      renderAll();
+    });
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>

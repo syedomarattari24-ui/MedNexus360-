@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.MEDNEXUS360" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/nexus_teal</item>
+        <item name="android:statusBarColor">@color/nexus_slate</item>
+        <item name="android:navigationBarColor">@color/nexus_slate</item>
+    </style>
+</resources>
